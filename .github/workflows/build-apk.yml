@@ -44,6 +44,26 @@ jobs:
           name: RadioAuto-apk
           path: out/*.apk
 
+      - name: Rendering anteprima PNG
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          rsvg-convert -w 2048 -h 1200 anteprima.svg -o anteprima.png
+          ls -l anteprima.png
+
+      - name: Pubblica anteprima nel repository
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add anteprima.png
+          if git diff --cached --quiet; then
+            echo "anteprima invariata"
+          else
+            git commit -m "Anteprima PNG aggiornata"
+            git push
+          fi
+
       - name: Pubblica release con APK
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2

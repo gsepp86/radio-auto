@@ -3,6 +3,11 @@
 Autoradio per head unit Android (testata su Android 15, Rockchip RK3326,
 display 1024x600, interfaccia a schermo intero in orizzontale).
 
+![Anteprima](anteprima.png)
+
+L'anteprima e' un rendering 1:1 dell'interfaccia (stesse coordinate e colori di
+`RadioView.java`), generata da CI a partire da `anteprima.svg`.
+
 Interfaccia disegnata interamente su `Canvas` nello spazio di progetto
 1024x600 e scalata sul display reale, con:
 
