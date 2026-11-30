@@ -26,16 +26,27 @@ Interfaccia disegnata interamente su `Canvas` nello spazio di progetto
 - sensibilita' di ricerca Locale / DX
 - impostazioni e preset salvati in `SharedPreferences`
 
-## Sintonizzatore: simulazione e hardware
+## Collegamento al tuner dell'autoradio
 
-Il tuner FM/AM di queste autoradio e' controllato dal firmware della MCU e non
-e' esposto da un'API Android pubblica. `Tuner.java` contiene quindi un modello
-realistico (elenco stazioni, RDS, intensita' del segnale, modello delle
-interferenze) usato da tutta l'interfaccia.
+Su queste head unit (RK3326, firmware `auto_rk`, MCU IAP90) il tuner FM/AM **non
+ha un'API Android pubblica**: lo pilota solo l'app radio di sistema, che parla
+direttamente con la MCU. Per questo l'app mostra il badge `DEMO` accanto al
+titolo finche' non viene collegata, e `HW` quando una radio di sistema e'
+selezionata.
 
-Per collegare il tuner reale basta sostituire il contenuto di `Tuner.quality()`,
-`Tuner.nearest()` e `Tuner.nextStation()` con le chiamate all'SDK del
-produttore della MCU: nessun'altra parte dell'app va modificata.
+In `Impostazioni > Hardware radio`:
+
+- **Scegli la radio di sistema...** — elenco delle app radio installate;
+  selezionandone una l'app le invia i comandi di sintonia (broadcast) e puo'
+  aprirla.
+- **Apri la radio di sistema** — avvia il tuner originale.
+- **Diagnostica hardware** — elenco di modello, build, root, dispositivi
+  `/dev` (ttyS, radio, fm), app radio con servizi/attivita' esportati e uscite
+  audio; il pulsante **Condividi** manda il testo allo sviluppatore, che con
+  quei dati implementa il protocollo esatto della MCU nell'app.
+
+Finche' non e' collegata, l'elenco stazioni e i valori mostrati sono simulati
+(`Tuner.java`).
 
 ## Build e APK
 

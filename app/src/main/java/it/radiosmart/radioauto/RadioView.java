@@ -72,7 +72,7 @@ public class RadioView extends View {
     private final RectF rSettings = new RectF(828f, 482f, 936f, 590f);
     private final RectF rTheme = new RectF(944f, 482f, 1022f, 590f);
     private final RectF rSetPanel = new RectF(202f, 112f, 822f, 546f);
-    private final RectF[] rSetRow = new RectF[5];
+    private final RectF[] rSetRow = new RectF[7];
     private final RectF rSetClose = new RectF(452f, 490f, 572f, 532f);
     private final RectF rListPanel = new RectF(132f, 84f, 892f, 528f);
     private final RectF[] rListRow = new RectF[8];
@@ -80,6 +80,7 @@ public class RadioView extends View {
     private final RectF rPlanet = new RectF(-540f, 360f, 1564f, 1600f);
     private final RectF rArc1 = new RectF(150f, 34f, 874f, 620f);
     private final RectF rArc2 = new RectF(90f, 0f, 934f, 660f);
+    private final RectF rHwBadge = new RectF(200f, 20f, 278f, 48f);
 
     // ---- stato ----
     private int bandIndex = 0;
@@ -96,6 +97,7 @@ public class RadioView extends View {
     private int preMuteVolume = 65;
     private int overlay = OVERLAY_NONE;
     private Tuner.Preset[][] presets;
+    private Hardware.Target hwTarget;
     private final List<Row> rows = new ArrayList<Row>();
 
     // ---- animazione ----
@@ -160,8 +162,8 @@ public class RadioView extends View {
             rPreset[i] = new RectF(20f + i * 142f, 334f, 20f + i * 142f + 130f, 468f);
         }
         for (int i = 0; i < rSetRow.length; i++) {
-            float y = 196f + i * 54f;
-            rSetRow[i] = new RectF(222f, y, 802f, y + 44f);
+            float y = 186f + i * 40f;
+            rSetRow[i] = new RectF(222f, y, 802f, y + 36f);
         }
         for (int i = 0; i < rListRow.length; i++) {
             float y = 156f + i * 36f;
@@ -170,6 +172,7 @@ public class RadioView extends View {
 
         presets = Tuner.defaultPresets();
         loadPrefs();
+        hwTarget = Hardware.selected(c);
 
         try {
             if (am != null) {
@@ -397,6 +400,17 @@ public class RadioView extends View {
 
         drawHome(c, 48f, 33f, 16f, th.text);
         txt(c, "Radio", 92f, 46f, 30f, th.text, true, Paint.Align.LEFT);
+
+        boolean hw = hwTarget != null;
+        int badgeColor = hw ? th.accent : 0xFFFFB347;
+        fill.setStyle(Paint.Style.FILL);
+        fill.setColor(withAlpha(badgeColor, 38));
+        c.drawRoundRect(rHwBadge, 13f, 13f, fill);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeWidth(1.1f);
+        stroke.setColor(withAlpha(badgeColor, 190));
+        c.drawRoundRect(rHwBadge, 13f, 13f, stroke);
+        txt(c, hw ? "HW" : "DEMO", rHwBadge.centerX(), 42f, 15f, badgeColor, true, Paint.Align.CENTER);
 
         drawSignalBars(c, 586f, 48f, curQuality, th.accent, 20f, 6f, 4f);
         txt(c, "RDS", 634f, 44f, 21f, rds ? th.text : withAlpha(th.text, 90), true, Paint.Align.LEFT);
@@ -659,20 +673,26 @@ public class RadioView extends View {
 
         txt(c, "Impostazioni", 512f, 166f, 30f, th.text, true, Paint.Align.CENTER);
 
-        String[] labels = {"Riduzione interferenze", "Sensibilita' ricerca", "Stereo", "RDS", "Spettro"};
+        String[] labels = {"Riduzione interferenze", "Sensibilita' ricerca", "Stereo", "RDS", "Spettro",
+                "Hardware radio", "Radio di sistema"};
         String[] values = {IR_LABELS[irLevel], seekDx ? "DX" : "Locale", mono ? "Mono" : "Auto",
-                rds ? "Attivo" : "Spento", spectrumOn ? "Attivo" : "Spento"};
+                rds ? "Attivo" : "Spento", spectrumOn ? "Attivo" : "Spento",
+                hwTarget != null ? "collegata" : "demo", ""};
 
         for (int i = 0; i < labels.length; i++) {
             RectF row = rSetRow[i];
-            txt(c, labels[i], row.left + 16f, row.bottom - 13f, 20f, th.text, false, Paint.Align.LEFT);
-            RectF chip = new RectF(608f, row.top + 5f, 786f, row.bottom - 5f);
-            fill.setColor(withAlpha(th.accent, 40));
-            c.drawRoundRect(chip, 10f, 10f, fill);
-            stroke.setStrokeWidth(1.2f);
-            stroke.setColor(withAlpha(th.accent, 180));
-            c.drawRoundRect(chip, 10f, 10f, stroke);
-            txt(c, values[i], chip.centerX(), chip.centerY() + 7f, 18f, th.accent, true, Paint.Align.CENTER);
+            txt(c, labels[i], row.left + 16f, row.bottom - 10f, 18f, th.text, false, Paint.Align.LEFT);
+            if (i < 6) {
+                RectF chip = new RectF(608f, row.top + 4f, 786f, row.bottom - 4f);
+                fill.setColor(withAlpha(th.accent, 40));
+                c.drawRoundRect(chip, 10f, 10f, fill);
+                stroke.setStrokeWidth(1.2f);
+                stroke.setColor(withAlpha(th.accent, 180));
+                c.drawRoundRect(chip, 10f, 10f, stroke);
+                txt(c, values[i], chip.centerX(), chip.centerY() + 6f, 17f, th.accent, true, Paint.Align.CENTER);
+            } else {
+                txt(c, "Apri  \u203A", 786f, row.bottom - 10f, 18f, th.accent, true, Paint.Align.RIGHT);
+            }
         }
 
         fill.setColor(withAlpha(th.accent, 60));
@@ -968,7 +988,13 @@ public class RadioView extends View {
         if (overlay == OVERLAY_SETTINGS) {
             for (int i = 0; i < rSetRow.length; i++) {
                 if (rSetRow[i].contains(x, y)) {
-                    cycleSetting(i);
+                    if (i < 5) {
+                        cycleSetting(i);
+                    } else if (i == 5) {
+                        openHardware();
+                    } else {
+                        openStockRadio();
+                    }
                     return;
                 }
             }
@@ -1073,6 +1099,32 @@ public class RadioView extends View {
         }
     }
 
+    public void refreshHardware() {
+        hwTarget = Hardware.selected(ctx);
+        invalidate();
+    }
+
+    private void openHardware() {
+        if (ctx instanceof MainActivity) {
+            ((MainActivity) ctx).showHardwarePanel();
+        }
+        hwTarget = Hardware.selected(ctx);
+        invalidate();
+    }
+
+    private void openStockRadio() {
+        hwTarget = Hardware.selected(ctx);
+        if (hwTarget == null) {
+            if (ctx instanceof MainActivity) {
+                ((MainActivity) ctx).showHardwarePanel();
+            }
+            return;
+        }
+        if (!Hardware.launch(ctx, hwTarget)) {
+            showToast("Radio di sistema non disponibile");
+        }
+    }
+
     private void cycleSetting(int i) {
         if (i == 0) {
             irLevel = (irLevel + 1) % 4;
@@ -1100,6 +1152,9 @@ public class RadioView extends View {
         freq = f;
         animDur = ms;
         animStart = SystemClock.uptimeMillis();
+        if (hwTarget != null) {
+            Hardware.sendTune(ctx, hwTarget, bandIndex, freq);
+        }
         invalidate();
     }
 
