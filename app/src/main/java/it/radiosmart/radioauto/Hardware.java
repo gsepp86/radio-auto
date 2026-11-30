@@ -3,6 +3,7 @@ package it.radiosmart.radioauto;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
@@ -11,6 +12,7 @@ import android.content.pm.ServiceInfo;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.Build;
+import android.os.IBinder;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -20,6 +22,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Collegamento al tuner FM/AM della head unit.
@@ -226,9 +230,102 @@ public final class Hardware {
         sb.append('\n');
         sb.append(packagesReport(c));
 
+        sb.append("\nServizi radio (bind):\n");
+        sb.append(servicesReport(c));
+
         sb.append('\n');
         sb.append(audioReport(c));
         return sb.toString();
+    }
+
+    private static String servicesReport(Context c) {
+        StringBuilder sb = new StringBuilder();
+        PackageManager pm = c.getPackageManager();
+        List<PackageInfo> all;
+        try {
+            all = pm.getInstalledPackages(PackageManager.GET_SERVICES);
+        } catch (Exception e) {
+            return "  (lettura servizi non riuscita)\n";
+        }
+        int tried = 0;
+        for (int i = 0; i < all.size(); i++) {
+            PackageInfo pi = all.get(i);
+            if (pi == null || pi.services == null) {
+                continue;
+            }
+            String pn = pi.packageName == null ? "" : pi.packageName.toLowerCase(Locale.US);
+            boolean pkgInteresting = pn.contains("radio") || pn.contains("tuner") || pn.contains("mcu")
+                    || pn.contains("jancar") || pn.contains("car");
+            for (int k = 0; k < pi.services.length; k++) {
+                ServiceInfo si = pi.services[k];
+                if (si == null || !si.exported || si.name == null) {
+                    continue;
+                }
+                String sn = si.name.toLowerCase(Locale.US);
+                boolean interesting = pkgInteresting || sn.contains("radio") || sn.contains("fm")
+                        || sn.contains("tuner");
+                if (!interesting) {
+                    continue;
+                }
+                if (tried >= 8) {
+                    sb.append("  (limite di 8 servizi raggiunto)\n");
+                    return sb.toString();
+                }
+                tried++;
+                sb.append("  ").append(pi.packageName).append('/').append(si.name)
+                        .append(" -> ").append(probeService(c, pi.packageName, si.name)).append('\n');
+            }
+        }
+        if (tried == 0) {
+            sb.append("  (nessun servizio radio esportato)\n");
+        }
+        return sb.toString();
+    }
+
+    private static String probeService(Context c, String pkg, String svc) {
+        final CountDownLatch latch = new CountDownLatch(1);
+        final StringBuilder out = new StringBuilder("nessuna risposta");
+        Intent i = new Intent();
+        i.setComponent(new ComponentName(pkg, svc));
+        ServiceConnection conn = new ServiceConnection() {
+            @Override
+            public void onServiceConnected(ComponentName name, IBinder binder) {
+                String d;
+                try {
+                    d = binder.getInterfaceDescriptor();
+                } catch (Exception e) {
+                    d = "(descriptor non leggibile)";
+                }
+                if (d == null) {
+                    d = "(nessun descriptor)";
+                }
+                out.setLength(0);
+                out.append("ok  ").append(d);
+                latch.countDown();
+            }
+
+            @Override
+            public void onServiceDisconnected(ComponentName name) {
+            }
+        };
+        boolean bound;
+        try {
+            bound = c.bindService(i, conn, Context.BIND_AUTO_CREATE);
+        } catch (Exception e) {
+            return "errore bind";
+        }
+        if (!bound) {
+            return "bind rifiutato";
+        }
+        try {
+            latch.await(400L, TimeUnit.MILLISECONDS);
+        } catch (Exception ignored) {
+        }
+        try {
+            c.unbindService(conn);
+        } catch (Exception ignored) {
+        }
+        return out.toString();
     }
 
     public static boolean hasRoot() {
