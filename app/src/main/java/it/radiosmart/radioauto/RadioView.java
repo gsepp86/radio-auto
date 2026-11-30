@@ -86,7 +86,7 @@ public class RadioView extends View {
     private int bandIndex = 0;
     private double freq = 97.10;
     private final double[] lastFreq = {97.10, 102.50, 94.80, 999.0};
-    private int themeIndex = 0;
+    private int themeIndex = 3;
     private int irLevel = 2;
     private boolean seekDx = false;
     private boolean mono = false;
@@ -192,7 +192,11 @@ public class RadioView extends View {
     }
 
     private void loadPrefs() {
-        themeIndex = Math.abs(prefs.getInt("theme", 0)) % Theme.ALL.length;
+        themeIndex = Math.abs(prefs.getInt("theme", 3)) % Theme.ALL.length;
+        if (prefs.getInt("theme_rev", 0) < 1) {
+            themeIndex = 3;
+            prefs.edit().putInt("theme_rev", 1).putInt("theme", themeIndex).apply();
+        }
         irLevel = Math.max(0, Math.min(3, prefs.getInt("ir", 2)));
         bandIndex = Math.max(0, Math.min(Tuner.BANDS - 1, prefs.getInt("band", 0)));
         lastFreq[0] = prefs.getFloat("f0", 97.10f);

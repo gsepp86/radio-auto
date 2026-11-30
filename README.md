@@ -19,7 +19,7 @@ Interfaccia disegnata interamente su `Canvas` nello spazio di progetto
   salvare la stazione corrente
 - barra inferiore: volume (collegato al volume di sistema), Muto, Ricerca,
   Spettro, Impostazioni, Tema
-- 6 temi colore: Blu, Ambra, Verde, Rosso, Viola, Ciano
+- 6 temi colore, predefinito **Rosso** (poi Blu, Ambra, Verde, Viola, Ciano)
 - riduzione interferenze a 4 livelli (Off, Bassa, Media, Alta) che allarga la
   finestra di cattura (reiezione dei canali adiacenti) e abbassa il rumore di
   fondo, indicata dal badge `IR` in alto
@@ -47,6 +47,26 @@ In `Impostazioni > Hardware radio`:
 
 Finche' non e' collegata, l'elenco stazioni e i valori mostrati sono simulati
 (`Tuner.java`).
+
+## Come far funzionare davvero la radio
+
+1. Installa l'APK e apri l'app: in alto a sinistra deve esserci il badge
+   **DEMO** (ambra).
+2. **Impostazioni** (in basso, ingranaggio) → **Hardware radio** →
+   **Diagnostica hardware**. Attendi l'analisi (pochi secondi).
+3. Tocca **Condividi** e invia il testo (o fai uno screenshot della finestra).
+   Contiene: modello e build, root si'/no, dispositivi `/dev` seriali, **app
+   radio di sistema con servizi e activity esportati**, uscite audio.
+4. Con quel testo si implementa nell'app il comando esatto della MCU (o il bind
+   al servizio dell'app radio di sistema) e si pubblica la build che sintonizza
+   davvero, con il badge **HW**.
+5. Nel frattempo puoi gia' usare il tuner originale: **Impostazioni** →
+   **Radio di sistema** (o *Hardware radio → Apri la radio di sistema*), e
+   scegliere dalle stesse voci quale app radio e' quella giusta.
+
+Variante senza app di sistema (solo se la diagnostica mostra root disponibile e
+un `ttyS*`): si legge il traffico della MCU mentre l'app originale cambia
+stazione, si ricava il protocollo e lo si replica nell'app.
 
 ## Build e APK
 

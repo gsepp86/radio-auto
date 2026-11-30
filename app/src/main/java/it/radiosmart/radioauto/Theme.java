@@ -33,7 +33,7 @@ public final class Theme {
                     0xFFFFF3E0, 0xFFD8B58A, 0xCC2A1A08, 0xFF7A4A16),
             new Theme("Verde", 0xFF06251A, 0xFF010A06, 0xFF4CFFA6, 0xFF00B36B,
                     0xFFE8FFF4, 0xFF86CFAE, 0xCC072418, 0xFF1E6B4A),
-            new Theme("Rosso", 0xFF2A0710, 0xFF0A0206, 0xFFFF5A6E, 0xFFD60033,
+            new Theme("Rosso", 0xFF2A0710, 0xFF0A0206, 0xFFFF4D5E, 0xFFE0002A,
                     0xFFFFE9EC, 0xFFD89AA6, 0xCC2A0A12, 0xFF7A1F30),
             new Theme("Viola", 0xFF170632, 0xFF05010C, 0xFFB97BFF, 0xFF6B2BFF,
                     0xFFF3ECFF, 0xFFB6A6D8, 0xCC170A30, 0xFF4A2B79),
