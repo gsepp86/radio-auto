@@ -150,7 +150,7 @@ public final class Hardware {
     // Comandi
     // ------------------------------------------------------------------
 
-    /** Invia la sintonia all'app radio di sistema (broadcast, non apre finestre). */
+    /** Invia la sintonia all'app radio di sistema usando le azioni del suo manifest. */
     public static boolean sendTune(Context c, Target t, int band, double freq) {
         if (t == null) {
             return false;
@@ -158,25 +158,42 @@ public final class Hardware {
         int khz = band == Tuner.AM ? (int) Math.round(freq) : (int) Math.round(freq * 1000.0);
         int bandCode = band == Tuner.AM ? 1 : 0;
         boolean sent = false;
-        String[] actions = {
-                t.pkg + ".SET_FREQUENCY",
-                t.pkg + ".TUNE",
-                "com.android.fmradio.tune"
-        };
-        for (int i = 0; i < actions.length; i++) {
-            try {
-                Intent b = new Intent(actions[i]);
-                b.setPackage(t.pkg);
-                b.putExtra("frequency", khz);
-                b.putExtra("freq", khz);
-                b.putExtra("freqKHz", khz);
-                b.putExtra("band", bandCode);
-                c.sendBroadcast(b);
-                sent = true;
-            } catch (Exception ignored) {
+        List<String> actions = ApkManifest.receiverActions(c, t.pkg);
+        for (int i = 0; i < actions.size(); i++) {
+            sent = sendOne(c, t.pkg, actions.get(i), khz, bandCode) || sent;
+        }
+        if (actions.isEmpty()) {
+            String[] fallback = {
+                    t.pkg + ".SET_FREQUENCY",
+                    t.pkg + ".TUNE",
+                    t.pkg + ".action.SET_FREQUENCY"
+            };
+            for (int i = 0; i < fallback.length; i++) {
+                sent = sendOne(c, t.pkg, fallback[i], khz, bandCode) || sent;
             }
         }
         return sent;
+    }
+
+    private static boolean sendOne(Context c, String pkg, String action, int khz, int bandCode) {
+        boolean ok = false;
+        String[] k = {"frequency", "freq", "freqKHz", "frequencyMHz", "value"};
+        for (int i = 0; i < k.length; i++) {
+            try {
+                Intent b = new Intent(action);
+                b.setPackage(pkg);
+                if (k[i].endsWith("MHz")) {
+                    b.putExtra(k[i], (double) khz / 1000.0);
+                } else {
+                    b.putExtra(k[i], khz);
+                }
+                b.putExtra("band", bandCode);
+                c.sendBroadcast(b);
+                ok = true;
+            } catch (Exception ignored) {
+            }
+        }
+        return ok;
     }
 
     /** Apre l'app radio di sistema. */
@@ -229,6 +246,23 @@ public final class Hardware {
 
         sb.append('\n');
         sb.append(packagesReport(c));
+
+        sb.append("\nManifest dell'app radio (azioni):\n");
+        List<Target> apps = findRadioApps(c);
+        Target selApp = selected(c);
+        boolean listed = false;
+        for (int i = 0; i < apps.size(); i++) {
+            String p = apps.get(i).pkg;
+            sb.append("* ").append(p).append('\n');
+            sb.append(ApkManifest.describe(c, p));
+            if (selApp != null && selApp.pkg.equals(p)) {
+                listed = true;
+            }
+        }
+        if (selApp != null && !listed) {
+            sb.append("* ").append(selApp.pkg).append(" (selezionata)\n");
+            sb.append(ApkManifest.describe(c, selApp.pkg));
+        }
 
         sb.append("\nServizi radio (bind):\n");
         sb.append(servicesReport(c));
@@ -372,7 +406,9 @@ public final class Hardware {
                 continue;
             }
             File f = new File(dev, n);
-            sb.append("  ").append(n).append(f.canRead() ? "  [leggibile]" : "  [non leggibile]").append('\n');
+            String mode = f.canRead() ? (f.canWrite() ? "[leggibile+scrivibile]" : "[leggibile]")
+                    : (f.canWrite() ? "[scrivibile]" : "[non accessibile]");
+            sb.append("  ").append(n).append("  ").append(mode).append('\n');
             any = true;
         }
         if (!any) {

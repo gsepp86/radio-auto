@@ -41,9 +41,11 @@ In `Impostazioni > Hardware radio`:
   aprirla.
 - **Apri la radio di sistema** — avvia il tuner originale.
 - **Diagnostica hardware** — elenco di modello, build, root, dispositivi
-  `/dev` (ttyS, radio, fm), app radio con servizi/attivita' esportati e uscite
-  audio; il pulsante **Condividi** manda il testo allo sviluppatore, che con
-  quei dati implementa il protocollo esatto della MCU nell'app.
+  `/dev` (ttyS, radiotune, fm) con accesso, app radio con servizi/attivita'
+  esportati, **manifest dell'app radio con le azioni intent dichiarate** (i
+  comandi che accetta), uscite audio; il pulsante **Condividi** manda il testo
+  allo sviluppatore. Con le azioni scoperte l'app invia gia' i comandi di
+  sintonia (vedi `Hardware.sendTune`).
 
 Finche' non e' collegata, l'elenco stazioni e i valori mostrati sono simulati
 (`Tuner.java`).
