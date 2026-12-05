@@ -123,6 +123,7 @@ public final class ApkManifest {
     private static void parseChunks(byte[] d, List<Comp> out) {
         int off = 8;
         String[] strings = null;
+        int[] resIds = null;
         ArrayList<String> stack = new ArrayList<String>();
         Comp current = null;
         while (off + 8 <= d.length) {
@@ -133,6 +134,15 @@ public final class ApkManifest {
             }
             if (type == 0x0001) {
                 strings = stringPool(d, off);
+            } else if (type == 0x0180) {
+                int hs = u16(d, off + 2);
+                int count = (size - hs) / 4;
+                if (count > 0) {
+                    resIds = new int[count];
+                    for (int i = 0; i < count; i++) {
+                        resIds[i] = u32(d, off + hs + i * 4);
+                    }
+                }
             } else if (type == 0x0102 && strings != null) {
                 int hs = u16(d, off + 2);
                 String name = str(strings, u32(d, off + 20));
@@ -147,9 +157,9 @@ public final class ApkManifest {
                     if (a + 20 > d.length) {
                         break;
                     }
-                    String an = str(strings, u32(d, a + 4));
+                    String an = attrName(strings, resIds, u32(d, a + 4));
                     if ("name".equals(an)) {
-                        compName = valueStr(strings, d, a);
+                        compName = valueStr(strings, resIds, d, a);
                     } else if ("exported".equals(an) && (d[a + 15] & 0xFF) == 0x12) {
                         exported = u32(d, a + 16) != 0;
                     }
@@ -160,12 +170,12 @@ public final class ApkManifest {
                     current = new Comp(name, compName, exported);
                     out.add(current);
                 } else if ("action".equals(name) && current != null) {
-                    String v = attrName(strings, d, off, hs, attrStart, attrCount, attrSize);
+                    String v = attrName(strings, resIds, d, off, hs, attrStart, attrCount, attrSize);
                     if (v != null) {
                         current.actions.add(v);
                     }
                 } else if ("category".equals(name) && current != null) {
-                    String v = attrName(strings, d, off, hs, attrStart, attrCount, attrSize);
+                    String v = attrName(strings, resIds, d, off, hs, attrStart, attrCount, attrSize);
                     if (v != null) {
                         current.categories.add(v);
                     }
@@ -183,24 +193,38 @@ public final class ApkManifest {
         }
     }
 
-    private static String attrName(String[] strings, byte[] d, int off, int hs, int attrStart,
-                                   int attrCount, int attrSize) {
+    private static String attrName(String[] strings, int[] resIds, int idx) {
+        if (idx >= 0x01000000) {
+            if (resIds != null) {
+                for (int i = 0; i < resIds.length; i++) {
+                    if (resIds[i] == idx) {
+                        return str(strings, i);
+                    }
+                }
+            }
+            return null;
+        }
+        return str(strings, idx);
+    }
+
+    private static String attrName(String[] strings, int[] resIds, byte[] d, int off, int hs,
+                                   int attrStart, int attrCount, int attrSize) {
         int base = off + hs + attrStart;
         for (int i = 0; i < attrCount; i++) {
             int a = base + i * attrSize;
             if (a + 20 > d.length) {
                 return null;
             }
-            String an = str(strings, u32(d, a + 4));
+            String an = attrName(strings, resIds, u32(d, a + 4));
             if ("name".equals(an)) {
-                return valueStr(strings, d, a);
+                return valueStr(strings, resIds, d, a);
             }
         }
         return null;
     }
 
-    private static String valueStr(String[] strings, byte[] d, int attrOff) {
-        String s = str(strings, u32(d, attrOff + 8));
+    private static String valueStr(String[] strings, int[] resIds, byte[] d, int attrOff) {
+        String s = attrName(strings, resIds, u32(d, attrOff + 8));
         if (s != null) {
             return s;
         }
