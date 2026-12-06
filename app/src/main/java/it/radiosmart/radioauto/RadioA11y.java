@@ -23,8 +23,7 @@ import java.util.regex.Pattern;
 public class RadioA11y extends AccessibilityService {
 
     private static final Pattern FM = Pattern.compile(
-            "(?:8[7-9]|9\\d|10[0-8])[.,]\\d{1,2}"
-                    + "|" + "(?:8[7-9]|9\\d|10[0-8])\\d{1,2}");
+            "(?:8[7-9]|9\\d|10[0-8])[.,]\\d{1,2}");
 
     private static volatile RadioA11y instance;
     private static volatile String lastFreq = "";
