@@ -49,6 +49,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onDestroy() {
+        FmChip.close();
+        super.onDestroy();
+    }
+
+    @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             radio.nudgeVolume(5);
@@ -66,7 +72,9 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------
 
     public void showHardwarePanel() {
+        final boolean chip = FmChip.isLive();
         final String[] items = {
+                chip ? "Scollega chip FM (UMW2652)" : "Collega chip FM (UMW2652)",
                 "Scegli la radio di sistema...",
                 "Apri la radio di sistema",
                 "Diagnostica hardware",
@@ -79,12 +87,14 @@ public class MainActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         if (which == 0) {
-                            pickRadioApp();
+                            toggleChip();
                         } else if (which == 1) {
-                            openStock();
+                            pickRadioApp();
                         } else if (which == 2) {
-                            runDiagnostics();
+                            openStock();
                         } else if (which == 3) {
+                            runDiagnostics();
+                        } else if (which == 4) {
                             showA11yPanel();
                         } else {
                             Hardware.clear(MainActivity.this);
@@ -94,6 +104,50 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton("Chiudi", null)
                 .show();
+    }
+
+    /** Collega o scollega il chip FM (UMW2652) pilotato via ioctl. */
+    private void toggleChip() {
+        if (FmChip.isLive()) {
+            FmChip.setEnabled(this, false);
+            FmChip.close();
+            radio.refreshHardware();
+            message("Chip FM", "Collegamento diretto disattivato: l'app resta in DEMO.\n\n"
+                    + "Puoi riattivarlo da qui in qualsiasi momento.");
+            return;
+        }
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle("Chip FM")
+                .setMessage("Collegamento al chip UMW2652 in corso...")
+                .setNegativeButton("Chiudi", null)
+                .create();
+        dlg.show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                FmChip.setEnabled(MainActivity.this, true);
+                final boolean ok = FmChip.open(MainActivity.this);
+                final String info = FmChip.info();
+                final String dev = FmChip.deviceName();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        dlg.dismiss();
+                        radio.refreshHardware();
+                        if (ok) {
+                            message("Chip FM collegato",
+                                    "Driver: " + dev + "\n" + info
+                                            + "\n\nSintonizza dal display: la frequenza e' quella reale del chip.");
+                        } else {
+                            message("Chip FM non collegato",
+                                    "Nessun nodo FM accessibile.\n\n"
+                                            + "Apri 'Diagnostica hardware' e invia il testo per l'analisi.\n"
+                                            + FmChip.probeReport(MainActivity.this));
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     public void showA11yPanel() {

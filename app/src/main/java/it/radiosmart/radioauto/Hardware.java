@@ -273,6 +273,9 @@ public final class Hardware {
         sb.append(servicesReport(c));
 
         sb.append('\n');
+        sb.append(FmChip.probeReport(c));
+
+        sb.append('\n');
         sb.append(audioReport(c));
         return sb.toString();
     }

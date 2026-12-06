@@ -92,6 +92,10 @@ public class RadioView extends View {
     private int overlay = OVERLAY_NONE;
     private Tuner.Preset[][] presets;
     private Hardware.Target hwTarget;
+    private boolean chipLive;
+    private boolean chipStereo;
+    private long chipPollAt;
+    private float chipQuality = -1f;
     private final List<Row> rows = new ArrayList<Row>();
 
     // ---- animazione ----
@@ -183,7 +187,45 @@ public class RadioView extends View {
         animTo = freq;
         animStart = SystemClock.uptimeMillis() - animDur;
         lastFrameMs = SystemClock.uptimeMillis();
+
+        chipLive = FmChip.isLive();
+        if (chipLive) {
+            if (bandIndex == Tuner.AM) {
+                bandIndex = Tuner.FM1;
+                freq = Tuner.clampFreq(bandIndex, lastFreq[bandIndex]);
+                dispFreq = freq;
+                animTo = freq;
+            }
+        } else if (!FmChip.wasTried() && FmChip.enabled(c)) {
+            openChipAsync();
+        }
+
         buildPaints();
+    }
+
+    /** Apre il chip FM fuori dal thread dell'interfaccia (ioctl + eventuale root). */
+    private void openChipAsync() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final boolean ok = FmChip.open(ctx);
+                post(new Runnable() {
+                    @Override
+                    public void run() {
+                        chipLive = ok;
+                        if (ok) {
+                            if (bandIndex == Tuner.AM) {
+                                bandIndex = Tuner.FM1;
+                                freq = Tuner.clampFreq(bandIndex, lastFreq[bandIndex]);
+                            }
+                            showToast("Chip FM collegato: " + FmChip.deviceName());
+                            tuneTo(freq, 220L);
+                        }
+                        invalidate();
+                    }
+                });
+            }
+        }).start();
     }
 
     private void loadPrefs() {
@@ -280,7 +322,17 @@ public class RadioView extends View {
             float e = 1f - (1f - k) * (1f - k);
             dispFreq = animFrom + (animTo - animFrom) * e;
         }
-        curQuality = Tuner.quality(bandIndex, dispFreq, irLevel, seekDx);
+        if (chipLive) {
+            if (now - chipPollAt > 700L) {
+                chipPollAt = now;
+                int p = FmChip.qualityPercent();
+                chipQuality = p >= 0 ? Math.max(0.04f, p / 100f) : 0.55f;
+                chipStereo = FmChip.stereo();
+            }
+            curQuality = chipQuality < 0f ? 0.55f : chipQuality;
+        } else {
+            curQuality = Tuner.quality(bandIndex, dispFreq, irLevel, seekDx);
+        }
 
         float dt = Math.min(0.06f, (now - lastFrameMs) / 1000f);
         lastFrameMs = now;
@@ -389,7 +441,7 @@ public class RadioView extends View {
         drawHome(c, 40f, 32f, 16f, th.text);
         txt(c, "RADIO", 84f, 43f, 28f, th.text, true, Paint.Align.LEFT);
 
-        boolean hw = hwTarget != null;
+        boolean hw = hwTarget != null || chipLive;
         int badgeColor = hw ? th.accent : 0xFFFFC46B;
         fill.setStyle(Paint.Style.FILL);
         fill.setColor(withAlpha(badgeColor, 30));
@@ -412,7 +464,7 @@ public class RadioView extends View {
             txt(c, "IR" + irLevel, ir.centerX(), 39f, 14f, th.accent, true, Paint.Align.CENTER);
         }
 
-        boolean stereo = !mono && curQuality > 0.52f;
+        boolean stereo = chipLive ? (!mono && chipStereo) : (!mono && curQuality > 0.52f);
         txt(c, stereo ? "STEREO" : "MONO", 704f, 42f, 16f,
                 stereo ? th.text : th.textDim, true, Paint.Align.LEFT);
         txt(c, clockText, 920f, 43f, 24f, th.text, true, Paint.Align.RIGHT);
@@ -422,12 +474,16 @@ public class RadioView extends View {
     private void drawStage(Canvas c, Theme th) {
         drawSpectrum(c, th);
 
-        Tuner.Station st = Tuner.nearest(bandIndex, dispFreq);
         String name;
-        if (rds && st != null && curQuality > 0.34f) {
-            name = st.name;
+        if (chipLive) {
+            name = chipStationName();
         } else {
-            name = "\u2014  \u2014  \u2014";
+            Tuner.Station st = Tuner.nearest(bandIndex, dispFreq);
+            if (rds && st != null && curQuality > 0.34f) {
+                name = st.name;
+            } else {
+                name = "\u2014  \u2014  \u2014";
+            }
         }
         textP.setTypeface(tfBold);
         textP.setTextSize(38f);
@@ -446,7 +502,8 @@ public class RadioView extends View {
 
         String fs = Tuner.formatFreq(bandIndex, dispFreq);
         String shown = fs;
-        if (hwTarget != null && RadioA11y.isConnected() && RadioA11y.lastFreq().length() > 0) {
+        if (!chipLive && hwTarget != null && RadioA11y.isConnected()
+                && RadioA11y.lastFreq().length() > 0) {
             shown = RadioA11y.lastFreq();
         }
         textP.setTypeface(tfMed2);
@@ -632,7 +689,8 @@ public class RadioView extends View {
                 "SPETTRO", "HARDWARE RADIO", "RADIO DI SISTEMA", "ACCESSIBILITA' RADIO"};
         String[] values = {IR_LABELS[irLevel], seekDx ? "DX" : "LOCALE", mono ? "MONO" : "AUTO",
                 rds ? "ATTIVO" : "SPENTO", spectrumOn ? "ATTIVO" : "SPENTO",
-                hwTarget != null ? "COLLEGATA" : "DEMO", "APRI  \u203A",
+                chipLive ? "UMW2652" : (hwTarget != null ? "COLLEGATA" : "DEMO"),
+                "APRI  \u203A",
                 RadioA11y.isConnected() ? "ATTIVA" : "SPENTA"};
 
         for (int i = 0; i < labels.length; i++) {
@@ -1031,21 +1089,46 @@ public class RadioView extends View {
     // Logica di sintonia
     // ------------------------------------------------------------------
 
+    /** Nome mostrato in modalita' hardware: solo le stazioni salvate nei preset. */
+    private String chipStationName() {
+        for (int i = 0; i < 6; i++) {
+            Tuner.Preset p = presets[bandIndex][i];
+            if (!p.empty && p.name != null && p.name.length() > 0
+                    && Math.abs(p.freq - freq) < 0.03) {
+                return p.name;
+            }
+        }
+        return "\u2014  \u2014  \u2014";
+    }
+
     private void tuneTo(double f, long ms) {
         f = Tuner.clampFreq(bandIndex, f);
-        animFrom = dispFreq;
-        animTo = f;
-        freq = f;
-        animDur = ms;
-        animStart = SystemClock.uptimeMillis();
-        if (hwTarget != null) {
+        applyFreq(f, ms);
+        if (chipLive) {
+            if (bandIndex != Tuner.AM && !FmChip.tune(bandIndex, freq)) {
+                showToast("Il chip FM non risponde");
+            }
+        } else if (hwTarget != null) {
             Hardware.sendTune(ctx, hwTarget, bandIndex, freq);
         }
         invalidate();
     }
 
+    private void applyFreq(double f, long ms) {
+        animFrom = dispFreq;
+        animTo = f;
+        freq = f;
+        animDur = ms;
+        animStart = SystemClock.uptimeMillis();
+        invalidate();
+    }
+
     private void seek(int dir) {
         sendMediaKey(dir > 0 ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+        if (chipLive) {
+            seekHardware(dir);
+            return;
+        }
         if (hwTarget != null && RadioA11y.isConnected()) {
             RadioA11y.clickSeek(dir > 0);
         }
@@ -1053,8 +1136,32 @@ public class RadioView extends View {
         tuneTo(target, 900L);
     }
 
+    /** Ricerca automatica sul chip: l'ioctl blocca, quindi gira in background. */
+    private void seekHardware(int dir) {
+        showToast("Ricerca stazione...");
+        FmChip.seekAsync(dir > 0, seekDx, new FmChip.SeekResult() {
+            @Override
+            public void onSeek(final double mhz) {
+                post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (mhz > 0) {
+                            applyFreq(Tuner.clampFreq(bandIndex, mhz), 380L);
+                        } else {
+                            showToast("Nessuna stazione trovata");
+                        }
+                    }
+                });
+            }
+        });
+    }
+
     private void step(int dir) {
         sendMediaKey(dir > 0 ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+        if (chipLive) {
+            tuneTo(freq + dir * Tuner.step(bandIndex), 200L);
+            return;
+        }
         if (hwTarget != null && RadioA11y.isConnected()) {
             RadioA11y.clickSeek(dir > 0);
         }
@@ -1076,6 +1183,10 @@ public class RadioView extends View {
         if (b == bandIndex) {
             return;
         }
+        if (chipLive && b == Tuner.AM) {
+            showToast("UMW2652: solo FM, nessun AM");
+            return;
+        }
         lastFreq[bandIndex] = freq;
         bandIndex = b;
         double target = lastFreq[bandIndex];
@@ -1085,12 +1196,18 @@ public class RadioView extends View {
         animTo = freq;
         animStart = SystemClock.uptimeMillis() - animDur;
         savePrefs();
+        if (chipLive) {
+            FmChip.tune(bandIndex, freq);
+        }
         invalidate();
     }
 
     private void storePreset(int i) {
         Tuner.Station st = Tuner.nearest(bandIndex, freq);
         String name = st != null ? st.name : "Memoria " + (i + 1);
+        if (chipLive || st == null) {
+            name = "Memoria " + (i + 1);
+        }
         presets[bandIndex][i] = new Tuner.Preset(name, freq);
         showToast("Memoria " + (i + 1) + " salvata");
         savePrefs();
@@ -1144,6 +1261,10 @@ public class RadioView extends View {
 
     public void refreshHardware() {
         hwTarget = Hardware.selected(ctx);
+        chipLive = FmChip.isLive();
+        if (!chipLive && !FmChip.wasTried() && FmChip.enabled(ctx)) {
+            openChipAsync();
+        }
         invalidate();
     }
 
@@ -1189,6 +1310,9 @@ public class RadioView extends View {
 
     private void applyVolume() {
         int v = muted ? 0 : volume;
+        if (chipLive) {
+            FmChip.mute(muted);
+        }
         try {
             if (am != null) {
                 for (int s = 0; s <= AudioManager.STREAM_ACCESSIBILITY; s++) {

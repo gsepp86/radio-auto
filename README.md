@@ -32,47 +32,72 @@ Interfaccia disegnata interamente su `Canvas` nello spazio di progetto
 
 ## Collegamento al tuner dell'autoradio
 
-Su queste head unit (RK3326, firmware `auto_rk`, MCU IAP90) il tuner FM/AM **non
-ha un'API Android pubblica**: lo pilota solo l'app radio di sistema, che parla
-direttamente con la MCU. Per questo l'app mostra il badge `DEMO` accanto al
-titolo finche' non viene collegata, e `HW` quando una radio di sistema e'
-selezionata.
+Il tuner di queste head unit non e' un chip I2C separato: l'FM fa parte del
+modulo combo **UMW2652** (Wi-Fi/Bluetooth/GNSS/FM Unisoc, driver kernel
+`unisocfm` / `fm_drv`) montato accanto al SoC Rockchip RK3326. Il driver espone
+un device a caratteri (`/dev/fm`, `/dev/fm0`, ...) comandato con gli ioctl
+della famiglia `FM_IOC_MAGIC 0xf5` (POWERUP, TUNE, SEEK, GETRSSI, GETMONOSTERO,
+MUTE, POWERDOWN).
+
+L'app lo collega **direttamente**, senza app radio di sistema: all'avvio apre il
+nodo FM (cercando anche `/dev/radio0` come tuner V4L2) e da quel momento
+
+- la frequenza mostrata e' quella reale del chip (passi da 50 kHz);
+- SEEK+ / SEEK- fanno la ricerca sul chip e mostrano la stazione trovata;
+- la barra di qualita' legge l'RSSI reale e STEREO/MONO lo stato del decoder;
+- MUTO mette in muto anche l'uscita audio del chip;
+- il badge in alto a sinistra diventa `HW` (ambra = `DEMO`);
+- il chip e' solo FM: selezionando `AM` l'app avvisa che la banda non esiste.
+
+Il ponte nativo (`app/src/main/cpp/fm.c`) prova le diverse dimensioni della
+parola ioctl (kernel a 32 o 64 bit) e, se il nodo non e' il driver FM, usa
+l'interfaccia radio V4L2: lo stesso APK va bene per firmware diversi. Se nessun
+nodo e' accessibile l'app resta in modalita' DEMO e la ricerca automatica
+continua a funzionare come prima.
+
+`Impostazioni > Hardware radio > Collega chip FM (UMW2652)` mostra il driver
+usato e permette di scollegarlo (tornando in DEMO). Se il device non e'
+leggibile e sulla head unit c'e' il root, l'app prova a impostare i permessi con
+`su -c chmod 666 /dev/fm`. Se la radio di sistema e' aperta puo' tenere occupato
+il chip: in quel caso chiuderla (o riavviare la head unit) e riprovare.
+
+In alternativa l'app puo' ancora comandare **l'app radio di sistema**, quando
+quella e' l'unica via disponibile.
 
 In `Impostazioni > Hardware radio`:
 
+- **Collega / Scollega chip FM (UMW2652)** — collega il chip FM e mostra il
+  driver usato; scollegandolo l'app torna in DEMO.
 - **Scegli la radio di sistema...** — elenco delle app radio installate;
   selezionandone una l'app le invia i comandi di sintonia (broadcast) e puo'
   aprirla.
 - **Apri la radio di sistema** — avvia il tuner originale.
 - **Diagnostica hardware** — elenco di modello, build, root, dispositivi
   `/dev` (ttyS, radiotune, fm) con accesso, app radio con servizi/attivita'
-  esportati, **manifest dell'app radio con le azioni intent dichiarate** (i
-  comandi che accetta), uscite audio; il pulsante **Condividi** manda il testo
-  allo sviluppatore. Con le azioni scoperte l'app invia gia' i comandi di
-  sintonia (vedi `Hardware.sendTune`).
+  esportati, **manifest dell'app radio con le azioni intent dichiarate**, uscite
+  audio e la sezione **Chip FM** (libreria nativa, nodi FM con permessi, moduli
+  kernel `unisocfm`/`fm_drv`/`wcn`); il pulsante **Condividi** manda il testo
+  allo sviluppatore.
 
-Finche' non e' collegata, l'elenco stazioni e i valori mostrati sono simulati
-(`Tuner.java`).
+Finche' il chip non e' collegato, l'elenco stazioni e i valori mostrati sono
+simulati (`Tuner.java`).
 
-## Come far funzionare davvero la radio
+## Se la radio non si sintonizza
 
-1. Installa l'APK e apri l'app: in alto a sinistra deve esserci il badge
-   **DEMO** (ambra).
-2. **Impostazioni** (in basso, ingranaggio) → **Hardware radio** →
-   **Diagnostica hardware**. Attendi l'analisi (pochi secondi).
-3. Tocca **Condividi** e invia il testo (o fai uno screenshot della finestra).
-   Contiene: modello e build, root si'/no, dispositivi `/dev` seriali, **app
-   radio di sistema con servizi e activity esportati**, uscite audio.
-4. Con quel testo si implementa nell'app il comando esatto della MCU (o il bind
-   al servizio dell'app radio di sistema) e si pubblica la build che sintonizza
-   davvero, con il badge **HW**.
-5. Nel frattempo puoi gia' usare il tuner originale: **Impostazioni** →
-   **Radio di sistema** (o *Hardware radio → Apri la radio di sistema*), e
-   scegliere dalle stesse voci quale app radio e' quella giusta.
-
-Variante senza app di sistema (solo se la diagnostica mostra root disponibile e
-un `ttyS*`): si legge il traffico della MCU mentre l'app originale cambia
-stazione, si ricava il protocollo e lo si replica nell'app.
+1. Installa l'APK e apri l'app: in alto a sinistra il badge deve essere **HW**.
+2. Se e' **DEMO** (ambra), apri **Impostazioni** (ingranaggio) → **Hardware
+   radio** → **Diagnostica hardware** e leggi la sezione **Chip FM**: dice se
+   la libreria nativa e' caricata, quali nodi esistono (`/dev/fm`,
+   `/dev/radio0`, ...) e con quali permessi, e quali moduli kernel FM/WCN sono
+   caricati.
+3. Se un nodo esiste ma non e' accessibile e sulla head unit c'e' il root,
+   **Hardware radio** → **Collega chip FM (UMW2652)** imposta i permessi da
+   solo. Se resta in DEMO tocca **Condividi** nella diagnostica e invia il
+   testo allo sviluppatore.
+4. Se il chip e' occupato dall'app radio di sistema, chiudila del tutto (o
+   riavvia la head unit) e riapri Radio Auto.
+5. In ogni caso puoi usare il tuner originale da **Hardware radio** →
+   **Apri la radio di sistema**.
 
 ## Build e APK
 
