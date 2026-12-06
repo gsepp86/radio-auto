@@ -1,6 +1,6 @@
 package it.radiosmart.radioauto;
 
-/** Palette di colori selezionabili con il tasto "Tema". */
+/** Palette Material (dark) selezionabili con il tasto "Tema". */
 public final class Theme {
 
     public final String name;
@@ -27,17 +27,17 @@ public final class Theme {
     }
 
     public static final Theme[] ALL = new Theme[]{
-            new Theme("Blu", 0xFF0A1B33, 0xFF02060E, 0xFF4FD8FF, 0xFF1E6BFF,
-                    0xFFFFFFFF, 0xFF9BBBD8, 0xCC0A1A30, 0xFF235079),
-            new Theme("Ambra", 0xFF2A1704, 0xFF0A0500, 0xFFFFB347, 0xFFFF6A00,
-                    0xFFFFF3E0, 0xFFD8B58A, 0xCC2A1A08, 0xFF7A4A16),
-            new Theme("Verde", 0xFF06251A, 0xFF010A06, 0xFF4CFFA6, 0xFF00B36B,
-                    0xFFE8FFF4, 0xFF86CFAE, 0xCC072418, 0xFF1E6B4A),
-            new Theme("Rosso", 0xFF2A0710, 0xFF0A0206, 0xFFFF4D5E, 0xFFE0002A,
-                    0xFFFFE9EC, 0xFFD89AA6, 0xCC2A0A12, 0xFF7A1F30),
-            new Theme("Viola", 0xFF170632, 0xFF05010C, 0xFFB97BFF, 0xFF6B2BFF,
-                    0xFFF3ECFF, 0xFFB6A6D8, 0xCC170A30, 0xFF4A2B79),
-            new Theme("Ciano", 0xFF05252A, 0xFF010A0C, 0xFF54F2E4, 0xFF00A6B8,
-                    0xFFE4FFFD, 0xFF9ACFCC, 0xCC072428, 0xFF1E6670)
+            new Theme("Blu", 0xFF0D1417, 0xFF070B0C, 0xFF7CC8FF, 0xFF0B4A6F,
+                    0xFFE3EDF3, 0xFFAEC3CF, 0xFF131E24, 0xFF3A5A6B),
+            new Theme("Ambra", 0xFF1A1408, 0xFF0B0904, 0xFFFFC46B, 0xFF7A4E00,
+                    0xFFF4EADB, 0xFFD6C2A4, 0xFF241B10, 0xFF6B5537),
+            new Theme("Verde", 0xFF0C1710, 0xFF050B07, 0xFF7BDBA0, 0xFF11603A,
+                    0xFFE4F3E9, 0xFFADC9BA, 0xFF122019, 0xFF3C6350),
+            new Theme("Rosso", 0xFF1A1110, 0xFF0E0B0A, 0xFFFF6B6B, 0xFF8C1D18,
+                    0xFFF3E7E4, 0xFFCBB4B0, 0xFF231817, 0xFF5D403E),
+            new Theme("Viola", 0xFF161021, 0xFF0A0610, 0xFFC8A6FF, 0xFF5A2D91,
+                    0xFFEFE8F8, 0xFFC4B6D6, 0xFF1E1730, 0xFF574470),
+            new Theme("Ciano", 0xFF081719, 0xFF040A0B, 0xFF6EE7E0, 0xFF146C6B,
+                    0xFFE4F6F5, 0xFFAECDCB, 0xFF102022, 0xFF3F6363)
     };
 }

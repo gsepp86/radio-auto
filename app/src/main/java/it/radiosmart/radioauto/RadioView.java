@@ -8,7 +8,6 @@ import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
@@ -25,8 +24,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Interfaccia dell'autoradio disegnata interamente su Canvas.
- * Spazio di progetto 1024x600 (il display dell'autoradio), scalato per adattarsi.
+ * Interfaccia dell'autoradio su Canvas, stile Material (dark): superfici piatte,
+ * pulsanti tonal/outlined, segmented button per le bande, card per i preset.
+ * Spazio di progetto 1024x600, scalato per adattarsi.
  */
 public class RadioView extends View {
 
@@ -39,7 +39,7 @@ public class RadioView extends View {
     private static final int OVERLAY_FAVS = 3;
 
     private static final String PREFS = "radio_prefs";
-    private static final int SPEC_N = 26;
+    private static final int SPEC_N = 16;
     private static final String[] IR_LABELS = {"Off", "Bassa", "Media", "Alta"};
 
     private Context ctx;
@@ -52,35 +52,28 @@ public class RadioView extends View {
     private float offY = 0f;
 
     // ---- geometria (spazio di progetto) ----
-    private final RectF rHome = new RectF(18f, 4f, 80f, 62f);
-    private final RectF rBack = new RectF(952f, 4f, 1022f, 62f);
-    private final RectF rPrev = new RectF(34f, 98f, 166f, 230f);
-    private final RectF rNext = new RectF(851f, 98f, 983f, 230f);
-    private final RectF rSeekDown = new RectF(183f, 186f, 275f, 278f);
-    private final RectF rSeekUp = new RectF(749f, 186f, 841f, 278f);
-    private final RectF[] rBands = {
-            new RectF(315f, 280f, 407f, 316f),
-            new RectF(425f, 280f, 499f, 316f),
-            new RectF(521f, 280f, 595f, 316f),
-            new RectF(620f, 280f, 706f, 316f)
-    };
+    private final RectF rHome = new RectF(16f, 8f, 64f, 56f);
+    private final RectF rBack = new RectF(960f, 8f, 1008f, 56f);
+    private final RectF rBadge = new RectF(176f, 18f, 264f, 46f);
+    private final RectF rPrev = new RectF(140f, 162f, 196f, 218f);
+    private final RectF rNext = new RectF(828f, 162f, 884f, 218f);
+    private final RectF rSeekDown = new RectF(350f, 280f, 470f, 320f);
+    private final RectF rSeekUp = new RectF(554f, 280f, 674f, 320f);
+    private final RectF rBandGroup = new RectF(324f, 336f, 700f, 380f);
+    private final RectF[] rBands = new RectF[4];
     private final RectF[] rPreset = new RectF[7];
-    private final RectF rVol = new RectF(96f, 520f, 350f, 572f);
-    private final RectF rMute = new RectF(444f, 492f, 546f, 578f);
-    private final RectF rSearch = new RectF(586f, 482f, 676f, 590f);
-    private final RectF rSpectrum = new RectF(706f, 482f, 812f, 590f);
-    private final RectF rSettings = new RectF(828f, 482f, 936f, 590f);
-    private final RectF rTheme = new RectF(944f, 482f, 1022f, 590f);
-    private final RectF rSetPanel = new RectF(202f, 112f, 822f, 546f);
+    private final RectF rVol = new RectF(60f, 550f, 232f, 578f);
+    private final RectF rMute = new RectF(312f, 542f, 416f, 590f);
+    private final RectF rSearch = new RectF(436f, 528f, 516f, 600f);
+    private final RectF rSpectrum = new RectF(556f, 528f, 636f, 600f);
+    private final RectF rSettings = new RectF(664f, 528f, 788f, 600f);
+    private final RectF rTheme = new RectF(822f, 528f, 902f, 600f);
+    private final RectF rSetPanel = new RectF(212f, 96f, 812f, 508f);
     private final RectF[] rSetRow = new RectF[7];
-    private final RectF rSetClose = new RectF(452f, 490f, 572f, 532f);
-    private final RectF rListPanel = new RectF(132f, 84f, 892f, 528f);
+    private final RectF rSetClose = new RectF(696f, 460f, 800f, 500f);
+    private final RectF rListPanel = new RectF(172f, 84f, 852f, 516f);
     private final RectF[] rListRow = new RectF[8];
-    private final RectF rListClose = new RectF(452f, 464f, 572f, 502f);
-    private final RectF rPlanet = new RectF(-540f, 360f, 1564f, 1600f);
-    private final RectF rArc1 = new RectF(150f, 34f, 874f, 620f);
-    private final RectF rArc2 = new RectF(90f, 0f, 934f, 660f);
-    private final RectF rHwBadge = new RectF(200f, 20f, 278f, 48f);
+    private final RectF rListClose = new RectF(696f, 458f, 800f, 496f);
 
     // ---- stato ----
     private int bandIndex = 0;
@@ -125,10 +118,8 @@ public class RadioView extends View {
     private final Paint textP = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Typeface tfBold = Typeface.create("sans-serif", Typeface.BOLD);
     private final Typeface tfMed = Typeface.create("sans-serif", Typeface.NORMAL);
-    private final Typeface tfCond = Typeface.create("sans-serif-condensed", Typeface.BOLD);
+    private final Typeface tfMed2 = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private Shader bgShader;
-    private Shader glowShader;
-    private Shader planetShader;
 
     private static final class Row {
         String name;
@@ -158,16 +149,19 @@ public class RadioView extends View {
         setFocusable(true);
         setKeepScreenOn(true);
 
+        for (int i = 0; i < rBands.length; i++) {
+            rBands[i] = new RectF(324f + i * 94f, 336f, 324f + (i + 1) * 94f, 380f);
+        }
         for (int i = 0; i < 7; i++) {
-            rPreset[i] = new RectF(20f + i * 142f, 334f, 20f + i * 142f + 130f, 468f);
+            rPreset[i] = new RectF(20f + i * 142f, 396f, 20f + i * 142f + 130f, 520f);
         }
         for (int i = 0; i < rSetRow.length; i++) {
-            float y = 186f + i * 40f;
-            rSetRow[i] = new RectF(222f, y, 802f, y + 36f);
+            float y = 156f + i * 44f;
+            rSetRow[i] = new RectF(232f, y, 792f, y + 44f);
         }
         for (int i = 0; i < rListRow.length; i++) {
-            float y = 156f + i * 36f;
-            rListRow[i] = new RectF(162f, y, 862f, y + 32f);
+            float y = 152f + i * 38f;
+            rListRow[i] = new RectF(200f, y, 824f, y + 36f);
         }
 
         presets = Tuner.defaultPresets();
@@ -203,7 +197,7 @@ public class RadioView extends View {
         lastFreq[1] = prefs.getFloat("f1", 102.50f);
         lastFreq[2] = prefs.getFloat("f2", 94.80f);
         lastFreq[3] = prefs.getFloat("f3", 999f);
-        freq = lastFreq[bandIndex];
+        freq = Tuner.clampFreq(bandIndex, lastFreq[bandIndex]);
         mono = prefs.getBoolean("mono", false);
         rds = prefs.getBoolean("rds", true);
         spectrumOn = prefs.getBoolean("spectrum", true);
@@ -220,7 +214,8 @@ public class RadioView extends View {
                     continue;
                 }
                 try {
-                    presets[b][i] = new Tuner.Preset(s.substring(0, k), Double.parseDouble(s.substring(k + 1)));
+                    presets[b][i] = new Tuner.Preset(s.substring(0, k),
+                            Double.parseDouble(s.substring(k + 1)));
                 } catch (Exception ignored) {
                 }
             }
@@ -257,12 +252,6 @@ public class RadioView extends View {
     private void buildPaints() {
         Theme th = Theme.ALL[themeIndex];
         bgShader = new LinearGradient(0f, 0f, 0f, DH, th.bgTop, th.bgBottom, Shader.TileMode.CLAMP);
-        glowShader = new RadialGradient(512f, 320f, 640f,
-                new int[]{withAlpha(th.accent, 62), withAlpha(th.accent2, 26), 0x00000000},
-                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP);
-        planetShader = new RadialGradient(512f, 380f, 780f,
-                new int[]{withAlpha(th.accent, 60), withAlpha(th.accent, 14), 0x00000000},
-                new float[]{0f, 0.42f, 1f}, Shader.TileMode.CLAMP);
     }
 
     @Override
@@ -297,12 +286,12 @@ public class RadioView extends View {
         float target = 0.22f + 0.78f * curQuality;
         float t = now / 1000f;
         for (int i = 0; i < SPEC_N; i++) {
-            float w1 = Math.abs((float) (Math.sin(t * 2.2f + i * 0.62f) * Math.cos(t * 1.37f + i * 0.29f)));
-            float w2 = Math.abs((float) (Math.sin(t * 1.9f + i * 0.51f) * Math.cos(t * 1.71f + i * 0.37f)));
-            float tv1 = spectrumOn ? target * (0.22f + 0.78f * w1) : 0.06f;
-            float tv2 = spectrumOn ? target * (0.22f + 0.78f * w2) : 0.06f;
-            specA[i] += (tv1 - specA[i]) * Math.min(1f, dt * 9f);
-            specB[i] += (tv2 - specB[i]) * Math.min(1f, dt * 9f);
+            float w1 = Math.abs((float) (Math.sin(t * 2.1f + i * 0.7f) * Math.cos(t * 1.33f + i * 0.31f)));
+            float w2 = Math.abs((float) (Math.sin(t * 1.8f + i * 0.55f) * Math.cos(t * 1.6f + i * 0.39f)));
+            float tv1 = spectrumOn ? target * (0.2f + 0.8f * w1) : 0.06f;
+            float tv2 = spectrumOn ? target * (0.2f + 0.8f * w2) : 0.06f;
+            specA[i] += (tv1 - specA[i]) * Math.min(1f, dt * 8f);
+            specB[i] += (tv2 - specB[i]) * Math.min(1f, dt * 8f);
         }
         if (now - clockStamp > 5000L) {
             clockText = clockFmt.format(new Date());
@@ -315,7 +304,6 @@ public class RadioView extends View {
         long now = SystemClock.uptimeMillis();
         updateAnim(now);
         Theme th = Theme.ALL[themeIndex];
-        float t = now / 1000f;
 
         c.save();
         c.translate(offX, offY);
@@ -325,19 +313,10 @@ public class RadioView extends View {
         fill.setStyle(Paint.Style.FILL);
         fill.setShader(bgShader);
         c.drawRect(0f, 0f, DW, DH, fill);
-        fill.setShader(glowShader);
-        c.drawRect(0f, 0f, DW, DH, fill);
-        fill.setShader(planetShader);
-        c.drawOval(rPlanet, fill);
         fill.setShader(null);
 
-        stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(2.4f);
-        stroke.setColor(withAlpha(th.accent, 140));
-        c.drawArc(rPlanet, 200f, 140f, false, stroke);
-
         drawHeader(c, th);
-        drawStage(c, th, t);
+        drawStage(c, th);
         drawBands(c, th);
         drawPresets(c, th);
         drawBottomBar(c, th);
@@ -371,6 +350,15 @@ public class RadioView extends View {
         c.drawText(s, x, y, textP);
     }
 
+    private void txtMedium(Canvas c, String s, float x, float y, float size, int color,
+                           Paint.Align align) {
+        textP.setTypeface(tfMed2);
+        textP.setTextSize(size);
+        textP.setColor(color);
+        textP.setTextAlign(align);
+        c.drawText(s, x, y, textP);
+    }
+
     private void txtFitted(Canvas c, String s, float x, float y, float size, float maxW,
                            int color, boolean bold, Paint.Align align) {
         textP.setTypeface(bold ? tfBold : tfMed);
@@ -385,83 +373,53 @@ public class RadioView extends View {
     }
 
     // ------------------------------------------------------------------
-    // Disegno: parti della schermata
+    // Parti della schermata
     // ------------------------------------------------------------------
 
     private void drawHeader(Canvas c, Theme th) {
         fill.setStyle(Paint.Style.FILL);
-        fill.setShader(new LinearGradient(0f, 0f, 0f, 72f,
-                withAlpha(th.accent, 42), withAlpha(th.accent, 0), Shader.TileMode.CLAMP));
-        c.drawRect(0f, 0f, DW, 72f, fill);
-        fill.setShader(null);
-
-        stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.4f);
-        stroke.setColor(withAlpha(th.accent, 60));
-        c.drawLine(0f, 64f, 880f, 64f, stroke);
-        stroke.setColor(withAlpha(th.accent, 24));
-        c.drawLine(880f, 64f, DW, 64f, stroke);
-
-        drawHome(c, 48f, 33f, 16f, th.text);
-        txt(c, "Radio", 92f, 46f, 30f, th.text, true, Paint.Align.LEFT);
-
-        boolean hw = hwTarget != null;
-        int badgeColor = hw ? th.accent : 0xFFFFB347;
-        fill.setStyle(Paint.Style.FILL);
-        fill.setColor(withAlpha(badgeColor, 38));
-        c.drawRoundRect(rHwBadge, 13f, 13f, fill);
-        stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.1f);
-        stroke.setColor(withAlpha(badgeColor, 190));
-        c.drawRoundRect(rHwBadge, 13f, 13f, stroke);
-        txt(c, hw ? "HW" : "DEMO", rHwBadge.centerX(), 42f, 15f, badgeColor, true, Paint.Align.CENTER);
-
-        drawSignalBars(c, 586f, 48f, curQuality, th.accent, 20f, 6f, 4f);
-        txt(c, "RDS", 634f, 44f, 21f, rds ? th.text : withAlpha(th.text, 90), true, Paint.Align.LEFT);
-
-        if (irLevel > 0) {
-            RectF ir = new RectF(688f, 22f, 736f, 48f);
-            fill.setColor(withAlpha(th.accent, 40));
-            c.drawRoundRect(ir, 13f, 13f, fill);
-            stroke.setStrokeWidth(1.1f);
-            stroke.setColor(withAlpha(th.accent, 170));
-            c.drawRoundRect(ir, 13f, 13f, stroke);
-            txt(c, "IR" + irLevel, ir.centerX(), 42f, 16f, th.accent, true, Paint.Align.CENTER);
-        }
-
-        c.drawLine(752f, 24f, 752f, 48f, stroke);
-
-        boolean stereo = !mono && curQuality > 0.52f;
-        txt(c, stereo ? "STEREO" : "MONO", 764f, 44f, 19f,
-                stereo ? th.text : th.textDim, true, Paint.Align.LEFT);
-
-        drawSun(c, 866f, 34f, 11f, th.text);
-        txt(c, clockText, 940f, 46f, 26f, th.text, true, Paint.Align.RIGHT);
-        drawBack(c, 986f, 33f, 13f, th.text);
-    }
-
-    private void drawStage(Canvas c, Theme th, float t) {
-        float pulse = 0.5f + 0.5f * (float) Math.sin(t * 1.7f);
-
+        fill.setColor(th.panelFill);
+        c.drawRect(0f, 0f, DW, 64f, fill);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeWidth(1f);
-        stroke.setColor(withAlpha(th.accent, (int) (18 + 22 * pulse)));
-        c.drawArc(rArc2, 205f, 130f, false, stroke);
+        stroke.setColor(withAlpha(th.panelStroke, 170));
+        c.drawLine(0f, 64.5f, DW, 64.5f, stroke);
 
-        stroke.setStrokeWidth(2f);
-        stroke.setColor(withAlpha(th.accent, (int) (45 + 55 * pulse)));
-        c.drawArc(rArc1, 200f, 140f, false, stroke);
+        drawHome(c, 40f, 32f, 15f, th.text);
+        txt(c, "Radio", 80f, 42f, 26f, th.text, true, Paint.Align.LEFT);
 
-        drawSpectrum(c, th);
-
-        RectF badge = new RectF(464f, 72f, 560f, 104f);
+        boolean hw = hwTarget != null;
+        int badgeColor = hw ? th.accent : 0xFFFFC46B;
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(withAlpha(th.accent, 30));
-        c.drawRoundRect(badge, 16f, 16f, fill);
-        stroke.setStrokeWidth(1.2f);
-        stroke.setColor(withAlpha(th.accent, rds ? 200 : 70));
-        c.drawRoundRect(badge, 16f, 16f, stroke);
-        txt(c, "RDS", 512f, 96f, 18f, rds ? th.accent : th.textDim, true, Paint.Align.CENTER);
+        fill.setColor(withAlpha(badgeColor, 30));
+        c.drawRoundRect(rBadge, 14f, 14f, fill);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeWidth(1f);
+        stroke.setColor(withAlpha(badgeColor, 160));
+        c.drawRoundRect(rBadge, 14f, 14f, stroke);
+        txt(c, hw ? "HW" : "DEMO", rBadge.centerX(), 39f, 13f, badgeColor, true, Paint.Align.CENTER);
+
+        drawBars(c, 560f, 42f, curQuality, th.accent, 16f, 5f, 3.5f);
+        txt(c, "RDS", 594f, 41f, 15f, rds ? th.text : withAlpha(th.text, 90), true, Paint.Align.LEFT);
+
+        if (irLevel > 0) {
+            RectF ir = new RectF(640f, 18f, 688f, 44f);
+            fill.setColor(withAlpha(th.accent, 26));
+            c.drawRoundRect(ir, 13f, 13f, fill);
+            stroke.setColor(withAlpha(th.accent, 130));
+            c.drawRoundRect(ir, 13f, 13f, stroke);
+            txt(c, "IR" + irLevel, ir.centerX(), 38f, 13f, th.accent, true, Paint.Align.CENTER);
+        }
+
+        boolean stereo = !mono && curQuality > 0.52f;
+        txt(c, stereo ? "STEREO" : "MONO", 700f, 41f, 14f,
+                stereo ? th.text : th.textDim, true, Paint.Align.LEFT);
+        txt(c, clockText, 920f, 41f, 22f, th.text, true, Paint.Align.RIGHT);
+        drawBack(c, 984f, 32f, 12f, th.text);
+    }
+
+    private void drawStage(Canvas c, Theme th) {
+        drawSpectrum(c, th);
 
         Tuner.Station st = Tuner.nearest(bandIndex, dispFreq);
         String name;
@@ -471,79 +429,76 @@ public class RadioView extends View {
             name = "\u2014  \u2014  \u2014";
         }
         textP.setTypeface(tfBold);
-        textP.setTextSize(56f);
+        textP.setTextSize(30f);
         float nw = textP.measureText(name);
-        if (nw > 430f && nw > 0f) {
-            textP.setTextSize(56f * 430f / nw);
+        if (nw > 560f && nw > 0f) {
+            textP.setTextSize(30f * 560f / nw);
         }
         textP.setColor(th.text);
         textP.setTextAlign(Paint.Align.CENTER);
-        textP.setShadowLayer(16f, 0f, 0f, withAlpha(th.accent, 110));
-        c.drawText(name, 512f, 176f, textP);
-        textP.clearShadowLayer();
+        c.drawText(name, 512f, 124f, textP);
+
+        if (rds) {
+            String sub = Tuner.BAND_LABELS[bandIndex] + "  \u00B7  " + "RDS";
+            txt(c, sub, 512f, 152f, 14f, th.textDim, false, Paint.Align.CENTER);
+        }
 
         String fs = Tuner.formatFreq(bandIndex, dispFreq);
-        textP.setTypeface(tfCond);
-        textP.setTextSize(112f);
+        textP.setTypeface(tfMed2);
+        textP.setTextSize(96f);
         textP.setColor(th.accent);
         textP.setTextAlign(Paint.Align.CENTER);
-        textP.setShadowLayer(26f, 0f, 0f, withAlpha(th.accent, 150));
         float fw = textP.measureText(fs);
-        c.drawText(fs, 492f, 280f, textP);
-        textP.clearShadowLayer();
-
+        c.drawText(fs, 512f, 250f, textP);
         String unit = bandIndex == Tuner.AM ? "kHz" : "MHz";
-        txt(c, unit, 492f + fw / 2f + 14f, 274f, 26f, th.text, true, Paint.Align.LEFT);
+        txtMedium(c, unit, 512f + fw / 2f + 10f, 246f, 20f, th.textDim, Paint.Align.LEFT);
 
-        drawCircleButton(c, rPrev, th, 0.7f + 0.3f * pulse);
-        drawPlay(c, rPrev.centerX(), rPrev.centerY(), 38f, false, th.text);
-        drawCircleButton(c, rNext, th, 0.7f + 0.3f * pulse);
-        drawPlay(c, rNext.centerX(), rNext.centerY(), 38f, true, th.text);
+        drawRoundButton(c, rPrev, th, 0.9f);
+        drawPlay(c, rPrev.centerX(), rPrev.centerY(), 15f, false, th.accent);
+        drawRoundButton(c, rNext, th, 0.9f);
+        drawPlay(c, rNext.centerX(), rNext.centerY(), 15f, true, th.accent);
 
-        drawSeekButton(c, rSeekDown, th, "SEEK-");
-        drawSeekButton(c, rSeekUp, th, "SEEK+");
+        drawPillButton(c, rSeekDown, th, "SEEK-");
+        drawPillButton(c, rSeekUp, th, "SEEK+");
     }
 
     private void drawSpectrum(Canvas c, Theme th) {
-        float baseY = 200f;
-        float bw = 5f;
-        float gap = 2.4f;
+        float baseY = 246f;
+        float bw = 4.5f;
+        float gap = 3f;
         fill.setStyle(Paint.Style.FILL);
         for (int i = 0; i < SPEC_N; i++) {
-            float v = specA[i];
-            float h = 6f + v * 78f;
-            float x = 190f + i * (bw + gap);
-            fill.setColor(withAlpha(th.accent, (int) (40 + 150 * v)));
+            float h = 4f + specA[i] * 58f;
+            float x = 200f + i * (bw + gap);
+            fill.setColor(withAlpha(th.accent, (int) (20 + 55 * specA[i])));
             c.drawRoundRect(new RectF(x, baseY - h, x + bw, baseY), 2f, 2f, fill);
         }
         for (int i = 0; i < SPEC_N; i++) {
-            float v = specB[i];
-            float h = 6f + v * 78f;
-            float x = 648f + i * (bw + gap);
-            fill.setColor(withAlpha(th.accent2, (int) (40 + 150 * v)));
+            float h = 4f + specB[i] * 58f;
+            float x = 704f + i * (bw + gap);
+            fill.setColor(withAlpha(th.accent, (int) (20 + 55 * specB[i])));
             c.drawRoundRect(new RectF(x, baseY - h, x + bw, baseY), 2f, 2f, fill);
         }
     }
 
     private void drawBands(Canvas c, Theme th) {
+        fill.setStyle(Paint.Style.FILL);
+        fill.setColor(withAlpha(th.panelFill, 200));
+        c.drawRoundRect(rBandGroup, 22f, 22f, fill);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeWidth(1f);
+        stroke.setColor(withAlpha(th.panelStroke, 170));
+        c.drawRoundRect(rBandGroup, 22f, 22f, stroke);
+
         for (int i = 0; i < rBands.length; i++) {
-            RectF r = rBands[i];
+            RectF r = new RectF(rBands[i]);
+            r.inset(3f, 3f);
             boolean sel = i == bandIndex;
-            fill.setStyle(Paint.Style.FILL);
             if (sel) {
-                fill.setShader(new LinearGradient(r.left, 0f, r.right, 0f,
-                        withAlpha(th.accent, 215), withAlpha(th.accent2, 215), Shader.TileMode.CLAMP));
-                c.drawRoundRect(r, 18f, 18f, fill);
-                fill.setShader(null);
-            } else {
-                fill.setColor(withAlpha(th.panelFill, 200));
-                c.drawRoundRect(r, 18f, 18f, fill);
+                fill.setColor(th.accent);
+                c.drawRoundRect(r, 19f, 19f, fill);
             }
-            stroke.setStyle(Paint.Style.STROKE);
-            stroke.setStrokeWidth(sel ? 1.8f : 1.1f);
-            stroke.setColor(sel ? withAlpha(th.accent, 240) : withAlpha(th.panelStroke, 170));
-            c.drawRoundRect(r, 18f, 18f, stroke);
-            txt(c, Tuner.BAND_LABELS[i], r.centerX(), r.centerY() + 7f, 19f,
+            txt(c, Tuner.BAND_LABELS[i], r.centerX(), r.centerY() + 5f, 14f,
                     sel ? th.bgBottom : th.text, true, Paint.Align.CENTER);
         }
     }
@@ -555,31 +510,38 @@ public class RadioView extends View {
             boolean playing = filled && Math.abs(presets[bandIndex][i].freq - freq) < 0.03;
 
             fill.setStyle(Paint.Style.FILL);
-            fill.setColor(playing ? withAlpha(th.accent, 38) : th.panelFill);
-            c.drawRoundRect(r, 12f, 12f, fill);
             stroke.setStyle(Paint.Style.STROKE);
-            stroke.setStrokeWidth(playing ? 2.4f : 1.2f);
-            stroke.setColor(playing ? withAlpha(th.accent, 235) : withAlpha(th.panelStroke, 190));
-            c.drawRoundRect(r, 12f, 12f, stroke);
+            if (playing) {
+                fill.setColor(withAlpha(th.accent2, 150));
+                c.drawRoundRect(r, 16f, 16f, fill);
+                stroke.setStrokeWidth(2f);
+                stroke.setColor(th.accent);
+                c.drawRoundRect(r, 16f, 16f, stroke);
+            } else {
+                fill.setColor(th.panelFill);
+                c.drawRoundRect(r, 16f, 16f, fill);
+                stroke.setStrokeWidth(1f);
+                stroke.setColor(withAlpha(th.panelStroke, 150));
+                c.drawRoundRect(r, 16f, 16f, stroke);
+            }
 
             if (i < 6) {
-                txt(c, String.valueOf(i + 1), r.left + 14f, r.top + 30f, 20f,
+                txt(c, String.valueOf(i + 1), r.left + 14f, r.top + 26f, 12f,
                         playing ? th.accent : th.textDim, true, Paint.Align.LEFT);
                 Tuner.Preset p = presets[bandIndex][i];
                 String nm = p.empty ? "\u2014 vuoto \u2014" : p.name;
-                txtFitted(c, nm, r.left + 14f, r.top + 70f, 20f, r.width() - 28f,
+                txtFitted(c, nm, r.left + 14f, r.top + 60f, 15f, r.width() - 28f,
                         th.text, true, Paint.Align.LEFT);
                 if (!p.empty) {
                     txt(c, Tuner.formatFreq(bandIndex, p.freq),
-                            r.left + 14f, r.top + 100f, 17f, th.textDim, false, Paint.Align.LEFT);
+                            r.left + 14f, r.top + 88f, 13f, th.textDim, false, Paint.Align.LEFT);
                 }
                 if (playing) {
-                    drawSignalBars(c, r.right - 38f, r.top + 106f, curQuality,
-                            th.accent, 16f, 3.5f, 3f);
+                    drawBars(c, r.right - 34f, r.top + 94f, curQuality, th.accent, 12f, 3f, 2.5f);
                 }
             } else {
-                drawStar(c, r.centerX(), r.top + 48f, 22f, th.accent);
-                txt(c, "Preferiti", r.centerX(), r.top + 106f, 20f, th.text, true, Paint.Align.CENTER);
+                drawStar(c, r.centerX(), r.top + 58f, 18f, th.accent);
+                txt(c, "Preferiti", r.centerX(), r.top + 98f, 14f, th.text, true, Paint.Align.CENTER);
             }
         }
     }
@@ -587,173 +549,141 @@ public class RadioView extends View {
     private void drawBottomBar(Canvas c, Theme th) {
         fill.setStyle(Paint.Style.FILL);
         fill.setColor(th.panelFill);
-        c.drawRoundRect(new RectF(12f, 478f, 1012f, 592f), 16f, 16f, fill);
+        c.drawRect(0f, 528f, DW, DH, fill);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.2f);
-        stroke.setColor(withAlpha(th.panelStroke, 170));
-        c.drawRoundRect(new RectF(12f, 478f, 1012f, 592f), 16f, 16f, stroke);
-
-        // volume
-        drawSpeaker(c, 54f, 534f, 16f, th.text, false);
-        txt(c, "Volume", 100f, 512f, 17f, th.textDim, false, Paint.Align.LEFT);
-
-        float sy = 540f;
-        float tx = 100f + 244f * volume / 100f;
-        fill.setColor(withAlpha(th.textDim, 60));
-        c.drawRoundRect(new RectF(100f, sy - 6f, 344f, sy + 6f), 6f, 6f, fill);
-        if (tx > 102f) {
-            fill.setShader(new LinearGradient(100f, 0f, tx, 0f,
-                    withAlpha(th.accent2, 240), th.accent, Shader.TileMode.CLAMP));
-            c.drawRoundRect(new RectF(100f, sy - 6f, tx, sy + 6f), 6f, 6f, fill);
-            fill.setShader(null);
-        }
-        fill.setColor(0xFFFFFFFF);
-        c.drawCircle(tx, sy, 8f, fill);
-        stroke.setStrokeWidth(3f);
-        stroke.setColor(withAlpha(th.accent, 220));
-        c.drawCircle(tx, sy, 11f, stroke);
-
-        txt(c, volume + "%", 362f, 552f, 26f, th.text, true, Paint.Align.LEFT);
-
-        // muto
-        fill.setColor(muted ? withAlpha(th.accent, 70) : withAlpha(0xFFFFFFFF, 14));
-        c.drawRoundRect(rMute, 12f, 12f, fill);
-        stroke.setStrokeWidth(1.2f);
-        stroke.setColor(withAlpha(th.accent, muted ? 230 : 120));
-        c.drawRoundRect(rMute, 12f, 12f, stroke);
-        drawSpeaker(c, rMute.centerX(), rMute.top + 30f, 12f, muted ? th.accent : th.text, muted);
-        txt(c, "Muto", rMute.centerX(), rMute.top + 66f, 16f,
-                muted ? th.accent : th.text, true, Paint.Align.CENTER);
-
-        // pulsanti a destra
         stroke.setStrokeWidth(1f);
-        stroke.setColor(withAlpha(th.panelStroke, 140));
-        c.drawLine(566f, 496f, 566f, 574f, stroke);
-        c.drawLine(692f, 496f, 692f, 574f, stroke);
-        c.drawLine(820f, 496f, 820f, 574f, stroke);
-        c.drawLine(938f, 496f, 938f, 574f, stroke);
+        stroke.setColor(withAlpha(th.panelStroke, 170));
+        c.drawLine(0f, 528.5f, DW, 528.5f, stroke);
 
-        drawSearchIcon(c, rSearch.centerX(), 514f, 14f, th.text);
-        txt(c, "Ricerca", rSearch.centerX(), 566f, 15f, th.text, true, Paint.Align.CENTER);
+        drawSpeaker(c, 30f, 564f, 12f, th.text, false);
+        float sy = 564f;
+        float tx = 60f + 172f * volume / 100f;
+        fill.setStyle(Paint.Style.FILL);
+        fill.setColor(withAlpha(th.textDim, 60));
+        c.drawRoundRect(new RectF(60f, sy - 3f, 232f, sy + 3f), 3f, 3f, fill);
+        if (tx > 61f) {
+            fill.setColor(th.accent);
+            c.drawRoundRect(new RectF(60f, sy - 3f, tx, sy + 3f), 3f, 3f, fill);
+        }
+        fill.setColor(th.accent);
+        c.drawCircle(tx, sy, 9f, fill);
+        fill.setColor(th.panelFill);
+        c.drawCircle(tx, sy, 4f, fill);
 
-        drawSpectrumIcon(c, rSpectrum.centerX(), 514f, 14f, th.text);
-        txt(c, "Spettro", rSpectrum.centerX(), 566f, 15f,
-                spectrumOn ? th.text : th.textDim, true, Paint.Align.CENTER);
+        txt(c, volume + "%", 248f, 570f, 18f, th.text, true, Paint.Align.LEFT);
 
-        drawGear(c, rSettings.centerX(), 514f, 14f, th.text);
-        txtFitted(c, "Impostazioni", rSettings.centerX(), 566f, 15f, 104f,
-                th.text, true, Paint.Align.CENTER);
+        fill.setColor(muted ? withAlpha(th.accent, 55) : withAlpha(th.accent, 26));
+        c.drawRoundRect(rMute, 14f, 14f, fill);
+        stroke.setStrokeWidth(1f);
+        stroke.setColor(withAlpha(th.accent, muted ? 150 : 90));
+        c.drawRoundRect(rMute, 14f, 14f, stroke);
+        drawSpeaker(c, rMute.left + 24f, 560f, 9f, muted ? th.accent : th.text, muted);
+        txt(c, "Muto", rMute.left + 44f, 566f, 13f, muted ? th.accent : th.text, true, Paint.Align.LEFT);
 
-        drawPalette(c, rTheme.centerX(), 514f, 14f, th);
-        txt(c, "Tema", rTheme.centerX(), 566f, 15f, th.text, true, Paint.Align.CENTER);
+        drawSearch(c, rSearch.centerX(), 552f, 10f, th.textDim);
+        txt(c, "Ricerca", rSearch.centerX(), 590f, 11f, th.textDim, false, Paint.Align.CENTER);
+
+        drawBarsIcon(c, rSpectrum.centerX(), 552f, 10f, spectrumOn ? th.accent : th.textDim);
+        txt(c, "Spettro", rSpectrum.centerX(), 590f, 11f,
+                spectrumOn ? th.accent : th.textDim, false, Paint.Align.CENTER);
+
+        drawGear(c, rSettings.centerX(), 552f, 10f, th.textDim);
+        txtFitted(c, "Impostazioni", rSettings.centerX(), 590f, 11f, 120f,
+                th.textDim, false, Paint.Align.CENTER);
+
+        drawPalette(c, rTheme.centerX(), 552f, 10f, th);
+        txt(c, "Tema", rTheme.centerX(), 590f, 11f, th.textDim, false, Paint.Align.CENTER);
     }
 
     private void drawToast(Canvas c, Theme th) {
-        textP.setTypeface(tfBold);
-        textP.setTextSize(17f);
-        float w = textP.measureText(toastText) + 44f;
-        RectF r = new RectF(512f - w / 2f, 410f, 512f + w / 2f, 452f);
+        textP.setTypeface(tfMed);
+        textP.setTextSize(14f);
+        float w = textP.measureText(toastText) + 40f;
+        RectF r = new RectF(512f - w / 2f, 448f, 512f + w / 2f, 488f);
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(withAlpha(th.panelFill, 245));
-        c.drawRoundRect(r, 14f, 14f, fill);
+        fill.setColor(th.panelFill);
+        c.drawRoundRect(r, 10f, 10f, fill);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.2f);
-        stroke.setColor(withAlpha(th.accent, 190));
-        c.drawRoundRect(r, 14f, 14f, stroke);
-        txt(c, toastText, 512f, 438f, 17f, th.text, true, Paint.Align.CENTER);
+        stroke.setStrokeWidth(1f);
+        stroke.setColor(withAlpha(th.panelStroke, 160));
+        c.drawRoundRect(r, 10f, 10f, stroke);
+        txt(c, toastText, 512f, 473f, 14f, th.text, false, Paint.Align.CENTER);
     }
 
     private void drawSettings(Canvas c, Theme th) {
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(0xC8000000);
+        fill.setColor(0x99000000);
         c.drawRect(0f, 0f, DW, DH, fill);
-
-        fill.setColor(withAlpha(th.panelFill, 250));
-        c.drawRoundRect(rSetPanel, 22f, 22f, fill);
+        fill.setColor(th.panelFill);
+        c.drawRoundRect(rSetPanel, 28f, 28f, fill);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.6f);
-        stroke.setColor(withAlpha(th.accent, 170));
-        c.drawRoundRect(rSetPanel, 22f, 22f, stroke);
+        stroke.setStrokeWidth(1f);
+        stroke.setColor(withAlpha(th.panelStroke, 170));
+        c.drawRoundRect(rSetPanel, 28f, 28f, stroke);
 
-        txt(c, "Impostazioni", 512f, 166f, 30f, th.text, true, Paint.Align.CENTER);
+        txt(c, "Impostazioni", 244f, 140f, 20f, th.text, true, Paint.Align.LEFT);
 
-        String[] labels = {"Riduzione interferenze", "Sensibilita' ricerca", "Stereo", "RDS", "Spettro",
-                "Hardware radio", "Radio di sistema"};
+        String[] labels = {"Riduzione interferenze", "Sensibilita' ricerca", "Stereo", "RDS",
+                "Spettro", "Hardware radio", "Radio di sistema"};
         String[] values = {IR_LABELS[irLevel], seekDx ? "DX" : "Locale", mono ? "Mono" : "Auto",
                 rds ? "Attivo" : "Spento", spectrumOn ? "Attivo" : "Spento",
                 hwTarget != null ? "collegata" : "demo", ""};
 
         for (int i = 0; i < labels.length; i++) {
             RectF row = rSetRow[i];
-            txt(c, labels[i], row.left + 16f, row.bottom - 10f, 18f, th.text, false, Paint.Align.LEFT);
+            txt(c, labels[i], row.left + 12f, row.bottom - 14f, 15f, th.text, false, Paint.Align.LEFT);
             if (i < 6) {
-                RectF chip = new RectF(608f, row.top + 4f, 786f, row.bottom - 4f);
-                fill.setColor(withAlpha(th.accent, 40));
-                c.drawRoundRect(chip, 10f, 10f, fill);
-                stroke.setStrokeWidth(1.2f);
-                stroke.setColor(withAlpha(th.accent, 180));
-                c.drawRoundRect(chip, 10f, 10f, stroke);
-                txt(c, values[i], chip.centerX(), chip.centerY() + 6f, 17f, th.accent, true, Paint.Align.CENTER);
+                txt(c, values[i], 780f, row.bottom - 14f, 15f, th.accent, true, Paint.Align.RIGHT);
             } else {
-                txt(c, "Apri  \u203A", 786f, row.bottom - 10f, 18f, th.accent, true, Paint.Align.RIGHT);
+                txt(c, "Apri  \u203A", 780f, row.bottom - 14f, 15f, th.accent, true, Paint.Align.RIGHT);
             }
         }
 
-        fill.setColor(withAlpha(th.accent, 60));
-        c.drawRoundRect(rSetClose, 12f, 12f, fill);
-        stroke.setStrokeWidth(1.4f);
-        stroke.setColor(withAlpha(th.accent, 220));
-        c.drawRoundRect(rSetClose, 12f, 12f, stroke);
-        txt(c, "Chiudi", rSetClose.centerX(), rSetClose.centerY() + 8f, 22f, th.text, true, Paint.Align.CENTER);
+        txt(c, "Chiudi", 800f, 492f, 15f, th.accent, true, Paint.Align.RIGHT);
     }
 
     private void drawList(Canvas c, Theme th) {
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(0xC8000000);
+        fill.setColor(0x99000000);
         c.drawRect(0f, 0f, DW, DH, fill);
-
-        fill.setColor(withAlpha(th.panelFill, 250));
-        c.drawRoundRect(rListPanel, 22f, 22f, fill);
+        fill.setColor(th.panelFill);
+        c.drawRoundRect(rListPanel, 28f, 28f, fill);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.6f);
-        stroke.setColor(withAlpha(th.accent, 170));
-        c.drawRoundRect(rListPanel, 22f, 22f, stroke);
+        stroke.setStrokeWidth(1f);
+        stroke.setColor(withAlpha(th.panelStroke, 170));
+        c.drawRoundRect(rListPanel, 28f, 28f, stroke);
 
         String title = overlay == OVERLAY_FAVS ? "Preferiti" : "Ricerca stazioni";
-        txt(c, title, 512f, 128f, 26f, th.text, true, Paint.Align.CENTER);
-        txt(c, Tuner.BAND_LABELS[bandIndex], 512f, 150f, 14f, th.textDim, false, Paint.Align.CENTER);
+        txt(c, title, 204f, 128f, 20f, th.text, true, Paint.Align.LEFT);
+        txt(c, Tuner.BAND_LABELS[bandIndex], 820f, 128f, 13f, th.textDim, false, Paint.Align.RIGHT);
 
         for (int i = 0; i < rows.size() && i < rListRow.length; i++) {
             Row row = rows.get(i);
             boolean cur = Math.abs(row.freq - freq) < 0.03;
             RectF rr = rListRow[i];
-            fill.setColor(cur ? withAlpha(th.accent, 45) : withAlpha(0xFFFFFFFF, 10));
-            c.drawRoundRect(rr, 8f, 8f, fill);
-            txt(c, Tuner.formatFreq(bandIndex, row.freq), rr.left + 14f, rr.centerY() + 7f, 18f,
+            if (cur) {
+                fill.setColor(withAlpha(th.accent, 26));
+                c.drawRoundRect(rr, 10f, 10f, fill);
+            }
+            txt(c, Tuner.formatFreq(bandIndex, row.freq), rr.left + 10f, rr.centerY() + 5f, 14f,
                     cur ? th.accent : th.textDim, true, Paint.Align.LEFT);
-            txtFitted(c, row.name, rr.left + 100f, rr.centerY() + 7f, 18f, 430f,
+            txtFitted(c, row.name, rr.left + 96f, rr.centerY() + 5f, 14f, 440f,
                     th.text, false, Paint.Align.LEFT);
-            drawSignalBars(c, rr.right - 74f, rr.centerY() + 8f, row.quality,
-                    th.accent, 18f, 5f, 4f);
+            drawBars(c, rr.right - 60f, rr.centerY() + 6f, row.quality, th.accent, 14f, 4f, 3f);
         }
 
-        fill.setColor(withAlpha(th.accent, 60));
-        c.drawRoundRect(rListClose, 12f, 12f, fill);
-        stroke.setStrokeWidth(1.4f);
-        stroke.setColor(withAlpha(th.accent, 220));
-        c.drawRoundRect(rListClose, 12f, 12f, stroke);
-        txt(c, "Chiudi", rListClose.centerX(), rListClose.centerY() + 7f, 20f, th.text, true, Paint.Align.CENTER);
+        txt(c, "Chiudi", 800f, 488f, 15f, th.accent, true, Paint.Align.RIGHT);
     }
 
     // ------------------------------------------------------------------
     // Icone
     // ------------------------------------------------------------------
 
-    private void drawSignalBars(Canvas c, float x, float baseline, float q, int color,
-                               float maxH, float bw, float gap) {
+    private void drawBars(Canvas c, float x, float baseline, float q, int color,
+                          float maxH, float bw, float gap) {
         fill.setStyle(Paint.Style.FILL);
         for (int i = 0; i < 4; i++) {
-            float h = maxH * (0.3f + 0.235f * i);
+            float h = maxH * (0.3f + 0.233f * i);
             boolean on = q > 0.16f + i * 0.2f;
             float bx = x + i * (bw + gap);
             fill.setColor(on ? color : withAlpha(color, 55));
@@ -761,49 +691,40 @@ public class RadioView extends View {
         }
     }
 
-    private void drawCircleButton(Canvas c, RectF r, Theme th, float glow) {
+    private void drawRoundButton(Canvas c, RectF r, Theme th, float strength) {
         float cx = r.centerX();
         float cy = r.centerY();
         float rad = r.width() / 2f;
         fill.setStyle(Paint.Style.FILL);
-        fill.setShader(new RadialGradient(cx, cy - rad * 0.3f, rad,
-                new int[]{withAlpha(th.accent, (int) (60 * glow)), withAlpha(th.panelFill, 240)},
-                new float[]{0f, 1f}, Shader.TileMode.CLAMP));
+        fill.setColor(withAlpha(th.accent, (int) (22 * strength)));
         c.drawCircle(cx, cy, rad, fill);
-        fill.setShader(null);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(2.2f);
-        stroke.setColor(withAlpha(th.accent, 215));
-        c.drawCircle(cx, cy, rad - 1.5f, stroke);
-        stroke.setStrokeWidth(1f);
-        stroke.setColor(withAlpha(th.accent, 80));
-        c.drawCircle(cx, cy, rad - 9f, stroke);
+        stroke.setStrokeWidth(1.2f);
+        stroke.setColor(withAlpha(th.accent, (int) (120 * strength)));
+        c.drawCircle(cx, cy, rad - 0.6f, stroke);
     }
 
-    private void drawSeekButton(Canvas c, RectF r, Theme th, String label) {
-        float cx = r.centerX();
-        float cy = r.centerY();
-        float rad = r.width() / 2f;
+    private void drawPillButton(Canvas c, RectF r, Theme th, String label) {
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(withAlpha(th.panelFill, 235));
-        c.drawCircle(cx, cy, rad, fill);
+        fill.setColor(withAlpha(th.accent, 14));
+        c.drawRoundRect(r, 20f, 20f, fill);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.6f);
-        stroke.setColor(withAlpha(th.accent, 200));
-        c.drawCircle(cx, cy, rad - 1f, stroke);
-        txt(c, label, cx, cy + 5f, 15f, th.text, true, Paint.Align.CENTER);
+        stroke.setStrokeWidth(1.2f);
+        stroke.setColor(withAlpha(th.accent, 110));
+        c.drawRoundRect(r, 20f, 20f, stroke);
+        txt(c, label, r.centerX(), r.centerY() + 5f, 14f, th.accent, true, Paint.Align.CENTER);
     }
 
     private void drawPlay(Canvas c, float cx, float cy, float s, boolean right, int color) {
         Path p = new Path();
         if (right) {
-            p.moveTo(cx - s * 0.5f, cy - s * 0.85f);
-            p.lineTo(cx + s * 0.75f, cy);
-            p.lineTo(cx - s * 0.5f, cy + s * 0.85f);
+            p.moveTo(cx - s * 0.55f, cy - s * 0.9f);
+            p.lineTo(cx + s * 0.8f, cy);
+            p.lineTo(cx - s * 0.55f, cy + s * 0.9f);
         } else {
-            p.moveTo(cx + s * 0.5f, cy - s * 0.85f);
-            p.lineTo(cx - s * 0.75f, cy);
-            p.lineTo(cx + s * 0.5f, cy + s * 0.85f);
+            p.moveTo(cx + s * 0.55f, cy - s * 0.9f);
+            p.lineTo(cx - s * 0.8f, cy);
+            p.lineTo(cx + s * 0.55f, cy + s * 0.9f);
         }
         p.close();
         fill.setStyle(Paint.Style.FILL);
@@ -814,46 +735,30 @@ public class RadioView extends View {
     private void drawHome(Canvas c, float cx, float cy, float s, int color) {
         Path p = new Path();
         p.moveTo(cx, cy - s);
-        p.lineTo(cx + s, cy - s * 0.02f);
-        p.lineTo(cx - s, cy - s * 0.02f);
+        p.lineTo(cx + s, cy - s * 0.05f);
+        p.lineTo(cx + s * 0.72f, cy - s * 0.05f);
+        p.lineTo(cx + s * 0.72f, cy + s * 0.9f);
+        p.lineTo(cx - s * 0.72f, cy + s * 0.9f);
+        p.lineTo(cx - s * 0.72f, cy - s * 0.05f);
+        p.lineTo(cx - s, cy - s * 0.05f);
         p.close();
         fill.setStyle(Paint.Style.FILL);
         fill.setColor(color);
         c.drawPath(p, fill);
-        c.drawRect(cx - s * 0.68f, cy - s * 0.04f, cx + s * 0.68f, cy + s * 0.9f, fill);
-        fill.setColor(0x00000000);
-        fill.setStyle(Paint.Style.FILL);
     }
 
     private void drawBack(Canvas c, float cx, float cy, float s, int color) {
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(2.8f);
+        stroke.setStrokeWidth(2.4f);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         stroke.setColor(color);
         Path p = new Path();
-        p.moveTo(cx + s * 0.7f, cy - s * 0.8f);
+        p.moveTo(cx + s * 0.55f, cy - s * 0.65f);
         p.lineTo(cx - s * 0.25f, cy);
-        p.lineTo(cx + s * 0.7f, cy + s * 0.8f);
+        p.lineTo(cx + s * 0.55f, cy + s * 0.65f);
         c.drawPath(p, stroke);
-        c.drawLine(cx - s * 0.25f, cy, cx + s * 0.75f, cy, stroke);
+        c.drawLine(cx - s * 0.25f, cy, cx + s * 0.6f, cy, stroke);
         stroke.setStrokeCap(Paint.Cap.BUTT);
-    }
-
-    private void drawSun(Canvas c, float cx, float cy, float r, int color) {
-        fill.setStyle(Paint.Style.FILL);
-        fill.setColor(color);
-        c.drawCircle(cx, cy, r * 0.45f, fill);
-        stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.8f);
-        stroke.setColor(color);
-        for (int i = 0; i < 8; i++) {
-            double a = Math.toRadians(i * 45.0);
-            float x1 = cx + (float) Math.cos(a) * r * 0.72f;
-            float y1 = cy + (float) Math.sin(a) * r * 0.72f;
-            float x2 = cx + (float) Math.cos(a) * r;
-            float y2 = cy + (float) Math.sin(a) * r;
-            c.drawLine(x1, y1, x2, y2, stroke);
-        }
     }
 
     private void drawSpeaker(Canvas c, float cx, float cy, float s, int color, boolean isMuted) {
@@ -870,7 +775,7 @@ public class RadioView extends View {
         c.drawPath(p, fill);
 
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(2f);
+        stroke.setStrokeWidth(1.8f);
         stroke.setColor(color);
         stroke.setStrokeCap(Paint.Cap.ROUND);
         if (isMuted) {
@@ -879,34 +784,32 @@ public class RadioView extends View {
         } else {
             c.drawArc(new RectF(cx - s * 0.1f, cy - s * 0.6f, cx + s * 0.85f, cy + s * 0.6f),
                     -60f, 120f, false, stroke);
-            c.drawArc(new RectF(cx - s * 0.05f, cy - s * 0.95f, cx + s * 1.25f, cy + s * 0.95f),
-                    -55f, 110f, false, stroke);
         }
         stroke.setStrokeCap(Paint.Cap.BUTT);
     }
 
-    private void drawSearchIcon(Canvas c, float cx, float cy, float r, int color) {
+    private void drawSearch(Canvas c, float cx, float cy, float r, int color) {
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(2.6f);
+        stroke.setStrokeWidth(2f);
         stroke.setColor(color);
         c.drawCircle(cx - r * 0.15f, cy - r * 0.15f, r * 0.62f, stroke);
-        c.drawLine(cx + r * 0.32f, cy + r * 0.32f, cx + r * 0.9f, cy + r * 0.9f, stroke);
+        c.drawLine(cx + r * 0.32f, cy + r * 0.32f, cx + r * 0.95f, cy + r * 0.95f, stroke);
     }
 
-    private void drawSpectrumIcon(Canvas c, float cx, float cy, float r, int color) {
+    private void drawBarsIcon(Canvas c, float cx, float cy, float r, int color) {
         fill.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 5; i++) {
-            float h = r * (0.55f + 0.45f * ((i * 37) % 5) / 4f);
-            float x = cx - r * 0.85f + i * (r * 0.42f);
-            fill.setColor(color);
-            c.drawRoundRect(new RectF(x, cy + r * 0.8f - h, x + r * 0.24f, cy + r * 0.8f),
+        fill.setColor(color);
+        for (int i = 0; i < 4; i++) {
+            float h = r * (0.45f + 0.55f * ((i + 1) / 4f));
+            float x = cx - r * 0.9f + i * (r * 0.5f);
+            c.drawRoundRect(new RectF(x, cy + r * 0.8f - h, x + r * 0.28f, cy + r * 0.8f),
                     1.5f, 1.5f, fill);
         }
     }
 
     private void drawGear(Canvas c, float cx, float cy, float r, int color) {
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(2.6f);
+        stroke.setStrokeWidth(2f);
         stroke.setColor(color);
         c.drawCircle(cx, cy, r * 0.55f, stroke);
         for (int i = 0; i < 8; i++) {
@@ -941,13 +844,13 @@ public class RadioView extends View {
     private void drawPalette(Canvas c, float cx, float cy, float r, Theme th) {
         RectF o = new RectF(cx - r, cy - r, cx + r, cy + r);
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(withAlpha(th.accent, 230));
+        fill.setColor(th.accent);
         c.drawArc(o, 200f, 120f, true, fill);
-        fill.setColor(0xFFFF6A88);
+        fill.setColor(0xFFFFC46B);
         c.drawArc(o, 320f, 120f, true, fill);
-        fill.setColor(0xFF7CD86B);
+        fill.setColor(0xFF7BDBA0);
         c.drawArc(o, 80f, 120f, true, fill);
-        fill.setColor(withAlpha(th.bgBottom, 255));
+        fill.setColor(th.panelFill);
         c.drawCircle(cx, cy, r * 0.34f, fill);
     }
 
@@ -1103,32 +1006,6 @@ public class RadioView extends View {
         }
     }
 
-    public void refreshHardware() {
-        hwTarget = Hardware.selected(ctx);
-        invalidate();
-    }
-
-    private void openHardware() {
-        if (ctx instanceof MainActivity) {
-            ((MainActivity) ctx).showHardwarePanel();
-        }
-        hwTarget = Hardware.selected(ctx);
-        invalidate();
-    }
-
-    private void openStockRadio() {
-        hwTarget = Hardware.selected(ctx);
-        if (hwTarget == null) {
-            if (ctx instanceof MainActivity) {
-                ((MainActivity) ctx).showHardwarePanel();
-            }
-            return;
-        }
-        if (!Hardware.launch(ctx, hwTarget)) {
-            showToast("Radio di sistema non disponibile");
-        }
-    }
-
     private void cycleSetting(int i) {
         if (i == 0) {
             irLevel = (irLevel + 1) % 4;
@@ -1242,12 +1119,38 @@ public class RadioView extends View {
         }
     }
 
+    public void refreshHardware() {
+        hwTarget = Hardware.selected(ctx);
+        invalidate();
+    }
+
+    private void openHardware() {
+        if (ctx instanceof MainActivity) {
+            ((MainActivity) ctx).showHardwarePanel();
+        }
+        hwTarget = Hardware.selected(ctx);
+        invalidate();
+    }
+
+    private void openStockRadio() {
+        hwTarget = Hardware.selected(ctx);
+        if (hwTarget == null) {
+            if (ctx instanceof MainActivity) {
+                ((MainActivity) ctx).showHardwarePanel();
+            }
+            return;
+        }
+        if (!Hardware.launch(ctx, hwTarget)) {
+            showToast("Radio di sistema non disponibile");
+        }
+    }
+
     // ------------------------------------------------------------------
     // Volume
     // ------------------------------------------------------------------
 
     private void setVolumeFromX(float x) {
-        float k = (x - 100f) / 244f;
+        float k = (x - 60f) / 172f;
         k = Math.max(0f, Math.min(1f, k));
         volume = Math.round(k * 100f);
         muted = volume == 0;
