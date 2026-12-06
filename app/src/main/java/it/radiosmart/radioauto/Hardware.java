@@ -236,7 +236,12 @@ public final class Hardware {
         Target sel = selected(c);
         sb.append("Radio collegata: ").append(sel == null ? "nessuna (DEMO)" : sel.pkg).append("\n\n");
 
-        sb.append("Root: ").append(hasRoot() ? "disponibile" : "non disponibile").append("\n\n");
+        sb.append("Root: ").append(hasRoot() ? "disponibile" : "non disponibile").append('\n');
+        sb.append("Accessibilita': ").append(RadioA11y.isConnected() ? "attiva" : "spenta");
+        if (RadioA11y.isConnected() && RadioA11y.lastFreq().length() > 0) {
+            sb.append("  (frequenza a schermo ").append(RadioA11y.lastFreq()).append(")");
+        }
+        sb.append("\n\n");
 
         sb.append("Proprieta' di sistema:\n");
         sb.append(props());

@@ -20,6 +20,10 @@ Interfaccia disegnata interamente su `Canvas` nello spazio di progetto
 - barra inferiore: volume (collegato al volume di sistema), Muto, Ricerca,
   Spettro, Impostazioni, Tema
 - 6 temi colore, predefinito **Rosso** (poi Blu, Ambra, Verde, Viola, Ciano)
+- caratteri grandi in maiuscolo (stampatello) per la lettura in auto
+- volume applicato a tutti gli stream audio, ricerca con tasti media e, se il
+  servizio accessibilita' e' attivo, premendo i pulsanti della radio di sistema
+  (legge anche la frequenza reale mostrata a schermo)
 - riduzione interferenze a 4 livelli (Off, Bassa, Media, Alta) che allarga la
   finestra di cattura (reiezione dei canali adiacenti) e abbassa il rumore di
   fondo, indicata dal badge `IR` in alto

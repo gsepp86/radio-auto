@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Radio Auto</string>
+    <string name="a11y_desc">Legge e comanda i controlli della radio di sistema (frequenza, ricerca, volume) quando l&apos;autoradio non espone un&apos;API.</string>
 </resources>

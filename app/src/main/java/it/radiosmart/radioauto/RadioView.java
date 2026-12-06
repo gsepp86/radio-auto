@@ -14,6 +14,7 @@ import android.graphics.Typeface;
 import android.media.AudioManager;
 import android.os.SystemClock;
 import android.util.AttributeSet;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -40,7 +41,7 @@ public class RadioView extends View {
 
     private static final String PREFS = "radio_prefs";
     private static final int SPEC_N = 16;
-    private static final String[] IR_LABELS = {"Off", "Bassa", "Media", "Alta"};
+    private static final String[] IR_LABELS = {"OFF", "BASSA", "MEDIA", "ALTA"};
 
     private Context ctx;
     private SharedPreferences prefs;
@@ -57,8 +58,8 @@ public class RadioView extends View {
     private final RectF rBadge = new RectF(176f, 18f, 264f, 46f);
     private final RectF rPrev = new RectF(140f, 162f, 196f, 218f);
     private final RectF rNext = new RectF(828f, 162f, 884f, 218f);
-    private final RectF rSeekDown = new RectF(350f, 280f, 470f, 320f);
-    private final RectF rSeekUp = new RectF(554f, 280f, 674f, 320f);
+    private final RectF rSeekDown = new RectF(340f, 278f, 482f, 322f);
+    private final RectF rSeekUp = new RectF(542f, 278f, 684f, 322f);
     private final RectF rBandGroup = new RectF(324f, 336f, 700f, 380f);
     private final RectF[] rBands = new RectF[4];
     private final RectF[] rPreset = new RectF[7];
@@ -68,9 +69,9 @@ public class RadioView extends View {
     private final RectF rSpectrum = new RectF(556f, 528f, 636f, 600f);
     private final RectF rSettings = new RectF(664f, 528f, 788f, 600f);
     private final RectF rTheme = new RectF(822f, 528f, 902f, 600f);
-    private final RectF rSetPanel = new RectF(212f, 96f, 812f, 508f);
-    private final RectF[] rSetRow = new RectF[7];
-    private final RectF rSetClose = new RectF(696f, 460f, 800f, 500f);
+    private final RectF rSetPanel = new RectF(200f, 88f, 824f, 512f);
+    private final RectF[] rSetRow = new RectF[8];
+    private final RectF rSetClose = new RectF(680f, 466f, 800f, 502f);
     private final RectF rListPanel = new RectF(172f, 84f, 852f, 516f);
     private final RectF[] rListRow = new RectF[8];
     private final RectF rListClose = new RectF(696f, 458f, 800f, 496f);
@@ -156,8 +157,8 @@ public class RadioView extends View {
             rPreset[i] = new RectF(20f + i * 142f, 396f, 20f + i * 142f + 130f, 520f);
         }
         for (int i = 0; i < rSetRow.length; i++) {
-            float y = 156f + i * 44f;
-            rSetRow[i] = new RectF(232f, y, 792f, y + 44f);
+            float y = 142f + i * 38f;
+            rSetRow[i] = new RectF(216f, y, 808f, y + 38f);
         }
         for (int i = 0; i < rListRow.length; i++) {
             float y = 152f + i * 38f;
@@ -385,8 +386,8 @@ public class RadioView extends View {
         stroke.setColor(withAlpha(th.panelStroke, 170));
         c.drawLine(0f, 64.5f, DW, 64.5f, stroke);
 
-        drawHome(c, 40f, 32f, 15f, th.text);
-        txt(c, "Radio", 80f, 42f, 26f, th.text, true, Paint.Align.LEFT);
+        drawHome(c, 40f, 32f, 16f, th.text);
+        txt(c, "RADIO", 84f, 43f, 28f, th.text, true, Paint.Align.LEFT);
 
         boolean hw = hwTarget != null;
         int badgeColor = hw ? th.accent : 0xFFFFC46B;
@@ -397,25 +398,25 @@ public class RadioView extends View {
         stroke.setStrokeWidth(1f);
         stroke.setColor(withAlpha(badgeColor, 160));
         c.drawRoundRect(rBadge, 14f, 14f, stroke);
-        txt(c, hw ? "HW" : "DEMO", rBadge.centerX(), 39f, 13f, badgeColor, true, Paint.Align.CENTER);
+        txt(c, hw ? "HW" : "DEMO", rBadge.centerX(), 40f, 14f, badgeColor, true, Paint.Align.CENTER);
 
         drawBars(c, 560f, 42f, curQuality, th.accent, 16f, 5f, 3.5f);
-        txt(c, "RDS", 594f, 41f, 15f, rds ? th.text : withAlpha(th.text, 90), true, Paint.Align.LEFT);
+        txt(c, "RDS", 594f, 42f, 16f, rds ? th.text : withAlpha(th.text, 90), true, Paint.Align.LEFT);
 
         if (irLevel > 0) {
-            RectF ir = new RectF(640f, 18f, 688f, 44f);
+            RectF ir = new RectF(640f, 18f, 692f, 46f);
             fill.setColor(withAlpha(th.accent, 26));
-            c.drawRoundRect(ir, 13f, 13f, fill);
+            c.drawRoundRect(ir, 14f, 14f, fill);
             stroke.setColor(withAlpha(th.accent, 130));
-            c.drawRoundRect(ir, 13f, 13f, stroke);
-            txt(c, "IR" + irLevel, ir.centerX(), 38f, 13f, th.accent, true, Paint.Align.CENTER);
+            c.drawRoundRect(ir, 14f, 14f, stroke);
+            txt(c, "IR" + irLevel, ir.centerX(), 39f, 14f, th.accent, true, Paint.Align.CENTER);
         }
 
         boolean stereo = !mono && curQuality > 0.52f;
-        txt(c, stereo ? "STEREO" : "MONO", 700f, 41f, 14f,
+        txt(c, stereo ? "STEREO" : "MONO", 704f, 42f, 16f,
                 stereo ? th.text : th.textDim, true, Paint.Align.LEFT);
-        txt(c, clockText, 920f, 41f, 22f, th.text, true, Paint.Align.RIGHT);
-        drawBack(c, 984f, 32f, 12f, th.text);
+        txt(c, clockText, 920f, 43f, 24f, th.text, true, Paint.Align.RIGHT);
+        drawBack(c, 984f, 32f, 13f, th.text);
     }
 
     private void drawStage(Canvas c, Theme th) {
@@ -429,29 +430,33 @@ public class RadioView extends View {
             name = "\u2014  \u2014  \u2014";
         }
         textP.setTypeface(tfBold);
-        textP.setTextSize(30f);
+        textP.setTextSize(38f);
         float nw = textP.measureText(name);
-        if (nw > 560f && nw > 0f) {
-            textP.setTextSize(30f * 560f / nw);
+        if (nw > 640f && nw > 0f) {
+            textP.setTextSize(38f * 640f / nw);
         }
         textP.setColor(th.text);
         textP.setTextAlign(Paint.Align.CENTER);
-        c.drawText(name, 512f, 124f, textP);
+        c.drawText(name, 512f, 126f, textP);
 
         if (rds) {
             String sub = Tuner.BAND_LABELS[bandIndex] + "  \u00B7  " + "RDS";
-            txt(c, sub, 512f, 152f, 14f, th.textDim, false, Paint.Align.CENTER);
+            txt(c, sub, 512f, 154f, 16f, th.textDim, false, Paint.Align.CENTER);
         }
 
         String fs = Tuner.formatFreq(bandIndex, dispFreq);
+        String shown = fs;
+        if (hwTarget != null && RadioA11y.isConnected() && RadioA11y.lastFreq().length() > 0) {
+            shown = RadioA11y.lastFreq();
+        }
         textP.setTypeface(tfMed2);
-        textP.setTextSize(96f);
+        textP.setTextSize(104f);
         textP.setColor(th.accent);
         textP.setTextAlign(Paint.Align.CENTER);
-        float fw = textP.measureText(fs);
-        c.drawText(fs, 512f, 250f, textP);
+        float fw = textP.measureText(shown);
+        c.drawText(shown, 512f, 252f, textP);
         String unit = bandIndex == Tuner.AM ? "kHz" : "MHz";
-        txtMedium(c, unit, 512f + fw / 2f + 10f, 246f, 20f, th.textDim, Paint.Align.LEFT);
+        txtMedium(c, unit, 512f + fw / 2f + 10f, 248f, 22f, th.textDim, Paint.Align.LEFT);
 
         drawRoundButton(c, rPrev, th, 0.9f);
         drawPlay(c, rPrev.centerX(), rPrev.centerY(), 15f, false, th.accent);
@@ -526,22 +531,22 @@ public class RadioView extends View {
             }
 
             if (i < 6) {
-                txt(c, String.valueOf(i + 1), r.left + 14f, r.top + 26f, 12f,
+                txt(c, String.valueOf(i + 1), r.left + 14f, r.top + 28f, 14f,
                         playing ? th.accent : th.textDim, true, Paint.Align.LEFT);
                 Tuner.Preset p = presets[bandIndex][i];
                 String nm = p.empty ? "\u2014 vuoto \u2014" : p.name;
-                txtFitted(c, nm, r.left + 14f, r.top + 60f, 15f, r.width() - 28f,
+                txtFitted(c, nm, r.left + 14f, r.top + 64f, 17f, r.width() - 28f,
                         th.text, true, Paint.Align.LEFT);
                 if (!p.empty) {
                     txt(c, Tuner.formatFreq(bandIndex, p.freq),
-                            r.left + 14f, r.top + 88f, 13f, th.textDim, false, Paint.Align.LEFT);
+                            r.left + 14f, r.top + 94f, 15f, th.textDim, false, Paint.Align.LEFT);
                 }
                 if (playing) {
-                    drawBars(c, r.right - 34f, r.top + 94f, curQuality, th.accent, 12f, 3f, 2.5f);
+                    drawBars(c, r.right - 36f, r.top + 100f, curQuality, th.accent, 14f, 3.2f, 2.6f);
                 }
             } else {
-                drawStar(c, r.centerX(), r.top + 58f, 18f, th.accent);
-                txt(c, "Preferiti", r.centerX(), r.top + 98f, 14f, th.text, true, Paint.Align.CENTER);
+                drawStar(c, r.centerX(), r.top + 56f, 20f, th.accent);
+                txt(c, "PREFERITI", r.centerX(), r.top + 100f, 16f, th.text, true, Paint.Align.CENTER);
             }
         }
     }
@@ -570,7 +575,7 @@ public class RadioView extends View {
         fill.setColor(th.panelFill);
         c.drawCircle(tx, sy, 4f, fill);
 
-        txt(c, volume + "%", 248f, 570f, 18f, th.text, true, Paint.Align.LEFT);
+        txt(c, volume + "%", 248f, 571f, 20f, th.text, true, Paint.Align.LEFT);
 
         fill.setColor(muted ? withAlpha(th.accent, 55) : withAlpha(th.accent, 26));
         c.drawRoundRect(rMute, 14f, 14f, fill);
@@ -578,21 +583,21 @@ public class RadioView extends View {
         stroke.setColor(withAlpha(th.accent, muted ? 150 : 90));
         c.drawRoundRect(rMute, 14f, 14f, stroke);
         drawSpeaker(c, rMute.left + 24f, 560f, 9f, muted ? th.accent : th.text, muted);
-        txt(c, "Muto", rMute.left + 44f, 566f, 13f, muted ? th.accent : th.text, true, Paint.Align.LEFT);
+        txt(c, "MUTO", rMute.left + 46f, 566f, 14f, muted ? th.accent : th.text, true, Paint.Align.LEFT);
 
-        drawSearch(c, rSearch.centerX(), 552f, 10f, th.textDim);
-        txt(c, "Ricerca", rSearch.centerX(), 590f, 11f, th.textDim, false, Paint.Align.CENTER);
+        drawSearch(c, rSearch.centerX(), 552f, 11f, th.textDim);
+        txt(c, "RICERCA", rSearch.centerX(), 592f, 13f, th.textDim, false, Paint.Align.CENTER);
 
-        drawBarsIcon(c, rSpectrum.centerX(), 552f, 10f, spectrumOn ? th.accent : th.textDim);
-        txt(c, "Spettro", rSpectrum.centerX(), 590f, 11f,
+        drawBarsIcon(c, rSpectrum.centerX(), 552f, 11f, spectrumOn ? th.accent : th.textDim);
+        txt(c, "SPETTRO", rSpectrum.centerX(), 592f, 13f,
                 spectrumOn ? th.accent : th.textDim, false, Paint.Align.CENTER);
 
-        drawGear(c, rSettings.centerX(), 552f, 10f, th.textDim);
-        txtFitted(c, "Impostazioni", rSettings.centerX(), 590f, 11f, 120f,
+        drawGear(c, rSettings.centerX(), 552f, 11f, th.textDim);
+        txtFitted(c, "IMPOSTAZIONI", rSettings.centerX(), 592f, 13f, 124f,
                 th.textDim, false, Paint.Align.CENTER);
 
-        drawPalette(c, rTheme.centerX(), 552f, 10f, th);
-        txt(c, "Tema", rTheme.centerX(), 590f, 11f, th.textDim, false, Paint.Align.CENTER);
+        drawPalette(c, rTheme.centerX(), 552f, 11f, th);
+        txt(c, "TEMA", rTheme.centerX(), 592f, 13f, th.textDim, false, Paint.Align.CENTER);
     }
 
     private void drawToast(Canvas c, Theme th) {
@@ -607,7 +612,7 @@ public class RadioView extends View {
         stroke.setStrokeWidth(1f);
         stroke.setColor(withAlpha(th.panelStroke, 160));
         c.drawRoundRect(r, 10f, 10f, stroke);
-        txt(c, toastText, 512f, 473f, 14f, th.text, false, Paint.Align.CENTER);
+        txt(c, toastText, 512f, 473f, 15f, th.text, false, Paint.Align.CENTER);
     }
 
     private void drawSettings(Canvas c, Theme th) {
@@ -621,25 +626,23 @@ public class RadioView extends View {
         stroke.setColor(withAlpha(th.panelStroke, 170));
         c.drawRoundRect(rSetPanel, 28f, 28f, stroke);
 
-        txt(c, "Impostazioni", 244f, 140f, 20f, th.text, true, Paint.Align.LEFT);
+        txt(c, "IMPOSTAZIONI", 216f, 128f, 22f, th.text, true, Paint.Align.LEFT);
 
-        String[] labels = {"Riduzione interferenze", "Sensibilita' ricerca", "Stereo", "RDS",
-                "Spettro", "Hardware radio", "Radio di sistema"};
-        String[] values = {IR_LABELS[irLevel], seekDx ? "DX" : "Locale", mono ? "Mono" : "Auto",
-                rds ? "Attivo" : "Spento", spectrumOn ? "Attivo" : "Spento",
-                hwTarget != null ? "collegata" : "demo", ""};
+        String[] labels = {"RIDUZIONE INTERFERENZE", "SENSIBILITA' RICERCA", "STEREO", "RDS",
+                "SPETTRO", "HARDWARE RADIO", "RADIO DI SISTEMA", "ACCESSIBILITA' RADIO"};
+        String[] values = {IR_LABELS[irLevel], seekDx ? "DX" : "LOCALE", mono ? "MONO" : "AUTO",
+                rds ? "ATTIVO" : "SPENTO", spectrumOn ? "ATTIVO" : "SPENTO",
+                hwTarget != null ? "COLLEGATA" : "DEMO", "APRI  \u203A",
+                RadioA11y.isConnected() ? "ATTIVA" : "SPENTA"};
 
         for (int i = 0; i < labels.length; i++) {
             RectF row = rSetRow[i];
-            txt(c, labels[i], row.left + 12f, row.bottom - 14f, 15f, th.text, false, Paint.Align.LEFT);
-            if (i < 6) {
-                txt(c, values[i], 780f, row.bottom - 14f, 15f, th.accent, true, Paint.Align.RIGHT);
-            } else {
-                txt(c, "Apri  \u203A", 780f, row.bottom - 14f, 15f, th.accent, true, Paint.Align.RIGHT);
-            }
+            txtFitted(c, labels[i], row.left + 10f, row.bottom - 12f, 16f, 340f,
+                    th.text, false, Paint.Align.LEFT);
+            txt(c, values[i], 796f, row.bottom - 12f, 16f, th.accent, true, Paint.Align.RIGHT);
         }
 
-        txt(c, "Chiudi", 800f, 492f, 15f, th.accent, true, Paint.Align.RIGHT);
+        txt(c, "CHIUDI", 800f, 498f, 16f, th.accent, true, Paint.Align.RIGHT);
     }
 
     private void drawList(Canvas c, Theme th) {
@@ -653,9 +656,9 @@ public class RadioView extends View {
         stroke.setColor(withAlpha(th.panelStroke, 170));
         c.drawRoundRect(rListPanel, 28f, 28f, stroke);
 
-        String title = overlay == OVERLAY_FAVS ? "Preferiti" : "Ricerca stazioni";
-        txt(c, title, 204f, 128f, 20f, th.text, true, Paint.Align.LEFT);
-        txt(c, Tuner.BAND_LABELS[bandIndex], 820f, 128f, 13f, th.textDim, false, Paint.Align.RIGHT);
+        String title = overlay == OVERLAY_FAVS ? "PREFERITI" : "RICERCA STAZIONI";
+        txt(c, title, 204f, 128f, 22f, th.text, true, Paint.Align.LEFT);
+        txt(c, Tuner.BAND_LABELS[bandIndex], 820f, 128f, 14f, th.textDim, false, Paint.Align.RIGHT);
 
         for (int i = 0; i < rows.size() && i < rListRow.length; i++) {
             Row row = rows.get(i);
@@ -665,14 +668,14 @@ public class RadioView extends View {
                 fill.setColor(withAlpha(th.accent, 26));
                 c.drawRoundRect(rr, 10f, 10f, fill);
             }
-            txt(c, Tuner.formatFreq(bandIndex, row.freq), rr.left + 10f, rr.centerY() + 5f, 14f,
+            txt(c, Tuner.formatFreq(bandIndex, row.freq), rr.left + 10f, rr.centerY() + 6f, 16f,
                     cur ? th.accent : th.textDim, true, Paint.Align.LEFT);
-            txtFitted(c, row.name, rr.left + 96f, rr.centerY() + 5f, 14f, 440f,
+            txtFitted(c, row.name, rr.left + 100f, rr.centerY() + 6f, 16f, 430f,
                     th.text, false, Paint.Align.LEFT);
-            drawBars(c, rr.right - 60f, rr.centerY() + 6f, row.quality, th.accent, 14f, 4f, 3f);
+            drawBars(c, rr.right - 60f, rr.centerY() + 7f, row.quality, th.accent, 16f, 4f, 3f);
         }
 
-        txt(c, "Chiudi", 800f, 488f, 15f, th.accent, true, Paint.Align.RIGHT);
+        txt(c, "CHIUDI", 800f, 488f, 16f, th.accent, true, Paint.Align.RIGHT);
     }
 
     // ------------------------------------------------------------------
@@ -899,8 +902,10 @@ public class RadioView extends View {
                         cycleSetting(i);
                     } else if (i == 5) {
                         openHardware();
-                    } else {
+                    } else if (i == 6) {
                         openStockRadio();
+                    } else {
+                        openA11y();
                     }
                     return;
                 }
@@ -1040,13 +1045,31 @@ public class RadioView extends View {
     }
 
     private void seek(int dir) {
+        sendMediaKey(dir > 0 ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+        if (hwTarget != null && RadioA11y.isConnected()) {
+            RadioA11y.clickSeek(dir > 0);
+        }
         double target = Tuner.nextStation(bandIndex, freq, dir, seekDx);
-        tuneTo(target, 700L);
+        tuneTo(target, 900L);
     }
 
     private void step(int dir) {
+        sendMediaKey(dir > 0 ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+        if (hwTarget != null && RadioA11y.isConnected()) {
+            RadioA11y.clickSeek(dir > 0);
+        }
         double target = Tuner.nextStation(bandIndex, freq, dir, seekDx);
-        tuneTo(target, 240L);
+        tuneTo(target, 260L);
+    }
+
+    /** Tasti media: sul sistema operativo arrivano all'app radio in primo piano. */
+    private void sendMediaKey(int code) {
+        try {
+            long now = SystemClock.uptimeMillis();
+            am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0));
+            am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0));
+        } catch (Exception ignored) {
+        }
     }
 
     private void setBand(int b) {
@@ -1124,6 +1147,12 @@ public class RadioView extends View {
         invalidate();
     }
 
+    private void openA11y() {
+        if (ctx instanceof MainActivity) {
+            ((MainActivity) ctx).showA11yPanel();
+        }
+    }
+
     private void openHardware() {
         if (ctx instanceof MainActivity) {
             ((MainActivity) ctx).showHardwarePanel();
@@ -1161,10 +1190,15 @@ public class RadioView extends View {
     private void applyVolume() {
         int v = muted ? 0 : volume;
         try {
-            if (am != null && streamMax > 0) {
-                int idx = Math.round(v * streamMax / 100f);
-                am.setStreamVolume(AudioManager.STREAM_MUSIC,
-                        Math.max(0, Math.min(streamMax, idx)), 0);
+            if (am != null) {
+                for (int s = 0; s <= AudioManager.STREAM_ACCESSIBILITY; s++) {
+                    int max = am.getStreamMaxVolume(s);
+                    if (max <= 0) {
+                        continue;
+                    }
+                    int idx = Math.round(v * max / 100f);
+                    am.setStreamVolume(s, Math.max(0, Math.min(max, idx)), 0);
+                }
             }
         } catch (Exception ignored) {
         }

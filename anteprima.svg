@@ -14,32 +14,29 @@
     </linearGradient>
   </defs>
 
-  <!-- sfondo -->
   <rect width="1024" height="600" fill="url(#bg)"/>
 
-  <!-- intestazione -->
   <rect width="1024" height="64" fill="#231817"/>
   <line x1="0" y1="64.5" x2="1024" y2="64.5" stroke="#5D403E" stroke-opacity="0.7" stroke-width="1"/>
 
   <path d="M40 16 L55 31.2 L25 31.2 Z" fill="#F3E7E4"/>
   <rect x="29.2" y="30.5" width="21.6" height="15" fill="#F3E7E4"/>
-  <text x="80" y="42" font-size="26" font-weight="600" fill="#F3E7E4">Radio</text>
+  <text x="84" y="43" font-size="28" font-weight="600" fill="#F3E7E4">RADIO</text>
 
   <rect x="176" y="18" width="88" height="28" rx="14" fill="#FFC46B" fill-opacity="0.25" stroke="#FFC46B" stroke-opacity="0.7"/>
-  <text x="220" y="38" font-size="13" font-weight="700" fill="#FFC46B" text-anchor="middle">DEMO</text>
+  <text x="220" y="38" font-size="14" font-weight="700" fill="#FFC46B" text-anchor="middle">DEMO</text>
 
   <rect x="560" y="37.2" width="5" height="4.8" rx="1.5" fill="#FF6B6B"/>
   <rect x="568.5" y="33.5" width="5" height="8.5" rx="1.5" fill="#FF6B6B"/>
   <rect x="577" y="29.6" width="5" height="12.4" rx="1.5" fill="#FF6B6B"/>
   <rect x="585.5" y="26" width="5" height="16" rx="1.5" fill="#FF6B6B"/>
-  <text x="594" y="41" font-size="15" font-weight="700" fill="#F3E7E4">RDS</text>
-  <rect x="640" y="18" width="48" height="26" rx="13" fill="#FF6B6B" fill-opacity="0.1" stroke="#FF6B6B" stroke-opacity="0.5"/>
-  <text x="664" y="37" font-size="13" font-weight="700" fill="#FF6B6B" text-anchor="middle">IR2</text>
-  <text x="700" y="41" font-size="14" font-weight="700" fill="#F3E7E4">STEREO</text>
-  <text x="920" y="41" font-size="22" font-weight="600" fill="#F3E7E4" text-anchor="end">15:42</text>
+  <text x="594" y="42" font-size="16" font-weight="700" fill="#F3E7E4">RDS</text>
+  <rect x="640" y="18" width="52" height="28" rx="14" fill="#FF6B6B" fill-opacity="0.1" stroke="#FF6B6B" stroke-opacity="0.5"/>
+  <text x="666" y="38" font-size="14" font-weight="700" fill="#FF6B6B" text-anchor="middle">IR2</text>
+  <text x="704" y="42" font-size="16" font-weight="700" fill="#F3E7E4">STEREO</text>
+  <text x="920" y="43" font-size="24" font-weight="600" fill="#F3E7E4" text-anchor="end">15:42</text>
   <path d="M992.6 22.2 L982.2 32 L992.6 41.8" fill="none" stroke="#F3E7E4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- spettro sottile -->
   <g fill="url(#specL)">
     <rect x="200" y="238" width="4.5" height="8" rx="2"/>
     <rect x="207.5" y="230" width="4.5" height="16" rx="2"/>
@@ -77,75 +74,69 @@
     <rect x="816.5" y="238" width="4.5" height="8" rx="2"/>
   </g>
 
-  <!-- stazione e frequenza -->
-  <text x="512" y="124" font-size="30" font-weight="600" fill="#F3E7E4" text-anchor="middle">Rai Radio 1</text>
-  <text x="512" y="152" font-size="14" fill="#CBB4B0" text-anchor="middle">FM1  ·  RDS</text>
+  <text x="512" y="126" font-size="38" font-weight="600" fill="#F3E7E4" text-anchor="middle">Rai Radio 1</text>
+  <text x="512" y="154" font-size="16" fill="#CBB4B0" text-anchor="middle">FM1  ·  RDS</text>
 
-  <text x="512" y="250" font-size="96" font-weight="600" fill="#FF6B6B" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" letter-spacing="-2">97.10</text>
-  <text x="654" y="246" font-size="20" font-weight="600" fill="#CBB4B0">MHz</text>
+  <text x="512" y="252" font-size="104" font-weight="600" fill="#FF6B6B" text-anchor="middle" letter-spacing="-2">97.10</text>
+  <text x="665" y="248" font-size="22" font-weight="600" fill="#CBB4B0">MHz</text>
 
-  <!-- precedente / successivo -->
   <circle cx="168" cy="190" r="28" fill="#FF6B6B" fill-opacity="0.09" stroke="#FF6B6B" stroke-opacity="0.45"/>
   <path d="M176.4 176.4 L156.8 190 L176.4 203.6 Z" fill="#FF6B6B"/>
   <circle cx="856" cy="190" r="28" fill="#FF6B6B" fill-opacity="0.09" stroke="#FF6B6B" stroke-opacity="0.45"/>
   <path d="M847.6 176.4 L867.2 190 L847.6 203.6 Z" fill="#FF6B6B"/>
 
-  <!-- pulsanti SEEK -->
-  <rect x="350" y="280" width="120" height="40" rx="20" fill="#FF6B6B" fill-opacity="0.05" stroke="#FF6B6B" stroke-opacity="0.43"/>
-  <text x="410" y="305" font-size="14" font-weight="700" fill="#FF6B6B" text-anchor="middle">SEEK-</text>
-  <rect x="554" y="280" width="120" height="40" rx="20" fill="#FF6B6B" fill-opacity="0.05" stroke="#FF6B6B" stroke-opacity="0.43"/>
-  <text x="614" y="305" font-size="14" font-weight="700" fill="#FF6B6B" text-anchor="middle">SEEK+</text>
+  <rect x="340" y="278" width="142" height="44" rx="22" fill="#FF6B6B" fill-opacity="0.05" stroke="#FF6B6B" stroke-opacity="0.43"/>
+  <text x="411" y="306" font-size="16" font-weight="700" fill="#FF6B6B" text-anchor="middle">SEEK-</text>
+  <rect x="542" y="278" width="142" height="44" rx="22" fill="#FF6B6B" fill-opacity="0.05" stroke="#FF6B6B" stroke-opacity="0.43"/>
+  <text x="613" y="306" font-size="16" font-weight="700" fill="#FF6B6B" text-anchor="middle">SEEK+</text>
 
-  <!-- bande -->
   <rect x="324" y="336" width="376" height="44" rx="22" fill="#231817" fill-opacity="0.8" stroke="#5D403E" stroke-opacity="0.7"/>
   <rect x="327" y="339" width="91" height="38" rx="19" fill="#FF6B6B"/>
-  <text x="372.5" y="362" font-size="14" font-weight="700" fill="#0E0B0A" text-anchor="middle">FM1</text>
-  <text x="468" y="362" font-size="14" font-weight="700" fill="#F3E7E4" text-anchor="middle">FM2</text>
-  <text x="562" y="362" font-size="14" font-weight="700" fill="#F3E7E4" text-anchor="middle">FM3</text>
-  <text x="656" y="362" font-size="14" font-weight="700" fill="#F3E7E4" text-anchor="middle">AM</text>
+  <text x="372.5" y="363" font-size="16" font-weight="700" fill="#0E0B0A" text-anchor="middle">FM1</text>
+  <text x="468" y="363" font-size="16" font-weight="700" fill="#F3E7E4" text-anchor="middle">FM2</text>
+  <text x="562" y="363" font-size="16" font-weight="700" fill="#F3E7E4" text-anchor="middle">FM3</text>
+  <text x="656" y="363" font-size="16" font-weight="700" fill="#F3E7E4" text-anchor="middle">AM</text>
 
-  <!-- card preset -->
   <rect x="20" y="396" width="130" height="124" rx="16" fill="#4A1A17" stroke="#FF6B6B" stroke-width="2"/>
-  <text x="34" y="422" font-size="12" font-weight="700" fill="#FF6B6B">1</text>
-  <text x="34" y="456" font-size="16" font-weight="600" fill="#F3E7E4">Rai Radio 1</text>
-  <text x="34" y="486" font-size="13" fill="#CBB4B0">97.10</text>
+  <text x="34" y="424" font-size="14" font-weight="700" fill="#FF6B6B">1</text>
+  <text x="34" y="458" font-size="17" font-weight="600" fill="#F3E7E4">Rai Radio 1</text>
+  <text x="34" y="488" font-size="15" fill="#CBB4B0">97.10</text>
   <g fill="#FF6B6B">
-    <rect x="114" y="482" width="3" height="4" rx="1"/>
-    <rect x="119.5" y="478" width="3" height="8" rx="1"/>
-    <rect x="125" y="474" width="3" height="12" rx="1"/>
-    <rect x="130.5" y="470" width="3" height="16" rx="1"/>
+    <rect x="112" y="482" width="3.2" height="4" rx="1"/>
+    <rect x="118" y="478" width="3.2" height="8" rx="1"/>
+    <rect x="124" y="474" width="3.2" height="12" rx="1"/>
+    <rect x="130" y="470" width="3.2" height="16" rx="1"/>
   </g>
 
   <rect x="162" y="396" width="130" height="124" rx="16" fill="#231817" stroke="#5D403E" stroke-opacity="0.7"/>
-  <text x="176" y="422" font-size="12" font-weight="700" fill="#CBB4B0">2</text>
-  <text x="176" y="456" font-size="16" font-weight="600" fill="#F3E7E4">Rai Radio 2</text>
-  <text x="176" y="486" font-size="13" fill="#CBB4B0">91.70</text>
+  <text x="176" y="424" font-size="14" font-weight="700" fill="#CBB4B0">2</text>
+  <text x="176" y="458" font-size="17" font-weight="600" fill="#F3E7E4">Rai Radio 2</text>
+  <text x="176" y="488" font-size="15" fill="#CBB4B0">91.70</text>
 
   <rect x="304" y="396" width="130" height="124" rx="16" fill="#231817" stroke="#5D403E" stroke-opacity="0.7"/>
-  <text x="318" y="422" font-size="12" font-weight="700" fill="#CBB4B0">3</text>
-  <text x="318" y="456" font-size="16" font-weight="600" fill="#F3E7E4">Rai Radio 3</text>
-  <text x="318" y="486" font-size="13" fill="#CBB4B0">94.80</text>
+  <text x="318" y="424" font-size="14" font-weight="700" fill="#CBB4B0">3</text>
+  <text x="318" y="458" font-size="17" font-weight="600" fill="#F3E7E4">Rai Radio 3</text>
+  <text x="318" y="488" font-size="15" fill="#CBB4B0">94.80</text>
 
   <rect x="446" y="396" width="130" height="124" rx="16" fill="#231817" stroke="#5D403E" stroke-opacity="0.7"/>
-  <text x="460" y="422" font-size="12" font-weight="700" fill="#CBB4B0">4</text>
-  <text x="460" y="456" font-size="16" font-weight="600" fill="#F3E7E4">Radio Deejay</text>
-  <text x="460" y="486" font-size="13" fill="#CBB4B0">99.70</text>
+  <text x="460" y="424" font-size="14" font-weight="700" fill="#CBB4B0">4</text>
+  <text x="460" y="458" font-size="17" font-weight="600" fill="#F3E7E4">Radio Deejay</text>
+  <text x="460" y="488" font-size="15" fill="#CBB4B0">99.70</text>
 
   <rect x="588" y="396" width="130" height="124" rx="16" fill="#231817" stroke="#5D403E" stroke-opacity="0.7"/>
-  <text x="602" y="422" font-size="12" font-weight="700" fill="#CBB4B0">5</text>
-  <text x="602" y="456" font-size="16" font-weight="600" fill="#F3E7E4">RTL 102.5</text>
-  <text x="602" y="486" font-size="13" fill="#CBB4B0">102.50</text>
+  <text x="602" y="424" font-size="14" font-weight="700" fill="#CBB4B0">5</text>
+  <text x="602" y="458" font-size="17" font-weight="600" fill="#F3E7E4">RTL 102.5</text>
+  <text x="602" y="488" font-size="15" fill="#CBB4B0">102.50</text>
 
   <rect x="730" y="396" width="130" height="124" rx="16" fill="#231817" stroke="#5D403E" stroke-opacity="0.7"/>
-  <text x="744" y="422" font-size="12" font-weight="700" fill="#CBB4B0">6</text>
-  <text x="744" y="456" font-size="16" font-weight="600" fill="#F3E7E4">Virgin Radio</text>
-  <text x="744" y="486" font-size="13" fill="#CBB4B0">106.70</text>
+  <text x="744" y="424" font-size="14" font-weight="700" fill="#CBB4B0">6</text>
+  <text x="744" y="458" font-size="17" font-weight="600" fill="#F3E7E4">Virgin Radio</text>
+  <text x="744" y="488" font-size="15" fill="#CBB4B0">106.70</text>
 
   <rect x="872" y="396" width="130" height="124" rx="16" fill="#231817" stroke="#5D403E" stroke-opacity="0.7"/>
-  <path d="M937 444 L942.8 458 L957.9 459.2 L946.4 469.1 L949.9 483.8 L937 475.9 L924.1 483.8 L927.6 469.1 L916.1 459.2 L931.2 458 Z" fill="#FF6B6B"/>
-  <text x="937" y="500" font-size="14" font-weight="600" fill="#F3E7E4" text-anchor="middle">Preferiti</text>
+  <path d="M937 440 L942.8 454 L957.9 455.2 L946.4 465.1 L949.9 479.8 L937 471.9 L924.1 479.8 L927.6 465.1 L916.1 455.2 L931.2 454 Z" fill="#FF6B6B"/>
+  <text x="937" y="500" font-size="16" font-weight="600" fill="#F3E7E4" text-anchor="middle">PREFERITI</text>
 
-  <!-- barra inferiore -->
   <rect x="0" y="528" width="1024" height="72" fill="#231817"/>
   <line x1="0" y1="528.5" x2="1024" y2="528.5" stroke="#5D403E" stroke-opacity="0.7" stroke-width="1"/>
 
@@ -155,42 +146,42 @@
   <rect x="60" y="561" width="112" height="6" rx="3" fill="#FF6B6B"/>
   <circle cx="172" cy="564" r="9" fill="#FF6B6B"/>
   <circle cx="172" cy="564" r="4" fill="#231817"/>
-  <text x="248" y="570" font-size="18" font-weight="600" fill="#F3E7E4">65%</text>
+  <text x="248" y="572" font-size="20" font-weight="600" fill="#F3E7E4">65%</text>
 
   <rect x="312" y="542" width="104" height="48" rx="14" fill="#FF6B6B" fill-opacity="0.1" stroke="#FF6B6B" stroke-opacity="0.35"/>
   <path d="M321.4 558.2 L326 558.2 L331.4 553.4 L331.4 566.6 L326 561.8 L321.4 561.8 Z" fill="#F3E7E4"/>
   <line x1="335" y1="554.6" x2="340" y2="559.4" stroke="#F3E7E4" stroke-width="1.6" stroke-linecap="round"/>
   <line x1="340" y1="554.6" x2="335" y2="559.4" stroke="#F3E7E4" stroke-width="1.6" stroke-linecap="round"/>
-  <text x="352" y="566" font-size="13" font-weight="600" fill="#F3E7E4">Muto</text>
+  <text x="350" y="567" font-size="14" font-weight="600" fill="#F3E7E4">MUTO</text>
 
-  <circle cx="466" cy="546" r="10" fill="none" stroke="#CBB4B0" stroke-width="2"/>
-  <line x1="473" y1="553" x2="477.5" y2="557.5" stroke="#CBB4B0" stroke-width="2" stroke-linecap="round"/>
-  <text x="476" y="590" font-size="11" fill="#CBB4B0" text-anchor="middle">Ricerca</text>
+  <circle cx="466" cy="546" r="11" fill="none" stroke="#CBB4B0" stroke-width="2"/>
+  <line x1="474" y1="554" x2="479" y2="559" stroke="#CBB4B0" stroke-width="2" stroke-linecap="round"/>
+  <text x="476" y="592" font-size="13" fill="#CBB4B0" text-anchor="middle">RICERCA</text>
 
   <g fill="#FF6B6B">
-    <rect x="588" y="542" width="3" height="5" rx="1.5"/>
-    <rect x="593.5" y="539" width="3" height="8" rx="1.5"/>
-    <rect x="599" y="536" width="3" height="11" rx="1.5"/>
-    <rect x="604.5" y="542" width="3" height="5" rx="1.5"/>
+    <rect x="588" y="541" width="3.4" height="6" rx="1.5"/>
+    <rect x="594.5" y="538" width="3.4" height="9" rx="1.5"/>
+    <rect x="601" y="535" width="3.4" height="12" rx="1.5"/>
+    <rect x="607.5" y="541" width="3.4" height="6" rx="1.5"/>
   </g>
-  <text x="596" y="590" font-size="11" fill="#FF6B6B" text-anchor="middle">Spettro</text>
+  <text x="596" y="592" font-size="13" fill="#FF6B6B" text-anchor="middle">SPETTRO</text>
 
-  <circle cx="726" cy="546" r="7" fill="none" stroke="#CBB4B0" stroke-width="1.8"/>
-  <g stroke="#CBB4B0" stroke-width="1.8" stroke-linecap="round">
-    <line x1="735" y1="546" x2="738" y2="546"/>
-    <line x1="733.4" y1="538.7" x2="735.5" y2="536.6"/>
-    <line x1="726" y1="535.2" x2="726" y2="532.2"/>
-    <line x1="718.6" y1="538.7" x2="716.5" y2="536.6"/>
-    <line x1="717" y1="546" x2="714" y2="546"/>
-    <line x1="718.6" y1="553.3" x2="716.5" y2="555.4"/>
-    <line x1="726" y1="556.8" x2="726" y2="559.8"/>
-    <line x1="733.4" y1="553.3" x2="735.5" y2="555.4"/>
+  <circle cx="726" cy="546" r="8" fill="none" stroke="#CBB4B0" stroke-width="2"/>
+  <g stroke="#CBB4B0" stroke-width="2" stroke-linecap="round">
+    <line x1="736" y1="546" x2="739.5" y2="546"/>
+    <line x1="734.3" y1="537.9" x2="736.8" y2="535.4"/>
+    <line x1="726" y1="534" x2="726" y2="530.5"/>
+    <line x1="717.7" y1="537.9" x2="715.2" y2="535.4"/>
+    <line x1="716" y1="546" x2="712.5" y2="546"/>
+    <line x1="717.7" y1="554.1" x2="715.2" y2="556.6"/>
+    <line x1="726" y1="558" x2="726" y2="561.5"/>
+    <line x1="734.3" y1="554.1" x2="736.8" y2="556.6"/>
   </g>
-  <text x="726" y="590" font-size="11" fill="#CBB4B0" text-anchor="middle">Impostazioni</text>
+  <text x="726" y="592" font-size="13" fill="#CBB4B0" text-anchor="middle">IMPOSTAZIONI</text>
 
   <path d="M862 546 L852.4 542.6 A 10 10 0 0 1 869.6 539.8 Z" fill="#FF6B6B"/>
   <path d="M862 546 L869.6 539.8 A 10 10 0 0 1 869.6 552.2 Z" fill="#FFC46B"/>
   <path d="M862 546 L869.6 552.2 A 10 10 0 0 1 852.4 549.4 Z" fill="#7BDBA0"/>
   <circle cx="862" cy="546" r="3.4" fill="#231817"/>
-  <text x="862" y="590" font-size="11" fill="#CBB4B0" text-anchor="middle">Tema</text>
+  <text x="862" y="592" font-size="13" fill="#CBB4B0" text-anchor="middle">TEMA</text>
 </svg>

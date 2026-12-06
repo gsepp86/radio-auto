@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
                 "Scegli la radio di sistema...",
                 "Apri la radio di sistema",
                 "Diagnostica hardware",
+                "Controlli app radio (accessibilita')",
                 "Modalita' demo (nessun collegamento)"
         };
         new AlertDialog.Builder(this)
@@ -83,9 +84,68 @@ public class MainActivity extends Activity {
                             openStock();
                         } else if (which == 2) {
                             runDiagnostics();
+                        } else if (which == 3) {
+                            showA11yPanel();
                         } else {
                             Hardware.clear(MainActivity.this);
                             radio.refreshHardware();
+                        }
+                    }
+                })
+                .setNegativeButton("Chiudi", null)
+                .show();
+    }
+
+    public void showA11yPanel() {
+        boolean on = RadioA11y.isConnected();
+        String msg = on
+                ? "Servizio accessibilita' ATTIVO.\n\nCon la radio di sistema aperta puoi leggere i suoi controlli (frequenza, pulsanti) e premerli da qui."
+                : "Servizio accessibilita' SPENTO.\n\nAttivalo in Impostazioni > Accessibilita' > Radio Auto per comandare i pulsanti della radio di sistema.";
+        new AlertDialog.Builder(this)
+                .setTitle("Accessibilita' radio")
+                .setMessage(msg)
+                .setPositiveButton("Impostazioni accessibilita'", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        try {
+                            startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                })
+                .setNeutralButton("Controlli radio", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        showA11yDump();
+                    }
+                })
+                .setNegativeButton("Chiudi", null)
+                .show();
+    }
+
+    private void showA11yDump() {
+        final String rep = RadioA11y.dump();
+        TextView tv = new TextView(this);
+        tv.setText(rep);
+        tv.setTextSize(11f);
+        tv.setTypeface(Typeface.MONOSPACE);
+        tv.setTextIsSelectable(true);
+        tv.setPadding(28, 18, 28, 18);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(tv);
+        new AlertDialog.Builder(this)
+                .setTitle("Controlli radio di sistema")
+                .setView(sv)
+                .setPositiveButton("Condividi", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("text/plain");
+                        i.putExtra(Intent.EXTRA_SUBJECT, "Radio Auto - controlli");
+                        i.putExtra(Intent.EXTRA_TEXT, rep);
+                        try {
+                            startActivity(Intent.createChooser(i, "Condividi controlli"));
+                        } catch (Exception ignored) {
                         }
                     }
                 })
